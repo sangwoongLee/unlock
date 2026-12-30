@@ -1,11 +1,11 @@
 {
   "name": "storm-hill",
   "private": true,
-  "description": "폭풍의 언덕: 언락류 카드 방탈출 웹 게임",
+  "description": "카드 방탈출 모음: 폭풍의 언덕, 두근두근 고백 작전",
   "scripts": {
     "build": "python3 build.py",
     "test": "node test/solve.js && node test/dom.js",
-    "play": "node test/play.mjs"
+    "play": "node test/play.mjs && node test/love.mjs"
   },
   "devDependencies": {
     "jsdom": "^24.0.0",

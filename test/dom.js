@@ -29,7 +29,7 @@ async function code(n, v) { await openTile(n); for (const ch of v) click([...d.q
 (async () => {
   await sleep(100);
   console.log('intro visible', !$('#intro').hidden);
-  click($('#startbtn')); await sleep(50);
+  click($('[data-go="storm"][data-mode="new"]')); await sleep(50);
   console.log('tiles', [...d.querySelectorAll('.tile')].map(t => t.dataset.n).join());
   for (const n of [14, 35, 48, 22, 3]) console.log('pull', n, await pull(n));
   console.log('bad pull 77:', await pull(77), msg());
@@ -59,7 +59,7 @@ async function code(n, v) { await openTile(n); for (const ch of v) click([...d.q
   console.log('end visible', !$('#end').hidden, $('#stars').textContent, $('#result').textContent);
   // 저장 후 이어하기
   const save = JSON.parse(w.localStorage.getItem('storm-hill-save-v1')); console.log('saved won', save.st.won);
-  click($('#againbtn')); await sleep(30); console.log('resume hidden after win', $('#resume').hidden);
+  click($('#againbtn')); await sleep(30); console.log('resume hidden after win', !d.querySelector('[data-mode=resume][data-go=storm]'));
   console.log('errors', errs);
   process.exit(0);
 })().catch(e => { console.error('FAIL', e, errs); process.exit(1); });

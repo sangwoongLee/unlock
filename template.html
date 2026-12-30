@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>폭풍의 언덕</title>
-<meta name="claude:search" content="폭풍 치는 산 위 폐관측소에서 60분 안에 구조 요청을 보내는 카드 방탈출 게임이에요. 번호 카드를 펼치고, 빨강과 파랑 카드를 결합하고, 숨은 숫자와 기계 퍼즐을 풀어요. 김 서린 창문 닦기, 번개가 칠 때만 보이는 지하실, 모스 부호 테이프 같은 퍼즐이 있어요. 언락류 협력 퍼즐 보드게임을 폰 한 대로 즐기는 한국어 웹 게임이에요.">
+<title>카드 방탈출: 폭풍의 언덕 · 두근두근 고백 작전</title>
+<meta name="claude:search" content="첫 화면에서 두 가지 카드 방탈출 중 하나를 골라요. 폭풍 치는 산 위 폐관측소에서 60분 안에 구조 요청을 보내는 「폭풍의 언덕」과, 빵집 청년의 생일 고백을 돕는 밝은 러브스토리 「두근두근 고백 작전」이 있어요. 번호 카드를 펼치고, 빨강과 파랑 카드를 결합하고, 숨은 숫자와 기계 퍼즐을 풀어요. 김 서린 창문 닦기, 번개가 칠 때만 보이는 지하실, 모스 부호 테이프 같은 퍼즐이 있어요. 언락류 협력 퍼즐 보드게임을 폰 한 대로 즐기는 한국어 웹 게임이에요.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ h1,h2,h3{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;
 @keyframes flash{0%,86%,90%,100%{opacity:0}87%,89%,91%{opacity:1}}
 .story{font-size:17px;margin:18px 0}
 .menu{display:grid;gap:10px;margin:20px 0}
-.btn{min-height:48px;border:0;border-radius:12px;padding:10px 16px;background:var(--bolt);color:#1a1400;font-weight:900;font-size:16px}
+.btn{min-height:48px;border:0;border-radius:12px;padding:10px 16px;background:var(--bolt);color:var(--btnink);font-weight:900;font-size:16px}
 .btn.ghost{background:var(--bg2);color:var(--ink);border:1px solid var(--line);font-weight:700}
 .btn:disabled{opacity:.4}
 details{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
@@ -40,9 +40,9 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:p
 .dot{width:24px;height:24px;border-radius:6px;margin-top:2px}
 .credit{color:var(--mute);font-size:13px;margin-top:22px}
 /* 게임 화면 */
-header.bar{position:sticky;top:0;z-index:5;margin:-16px -16px 12px;padding:10px 16px;background:rgba(13,22,38,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header.bar{position:sticky;top:0;z-index:5;margin:-16px -16px 12px;padding:10px 16px;background:var(--barbg);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .bar .top{display:flex;align-items:center;gap:10px}
-.bar h2{font-size:22px;flex:1}
+.bar h2{font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #clock{font:900 26px/1 'Noto Sans KR',sans-serif;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:10px;background:var(--bg2)}
 #clock.low{color:var(--bolt)}#clock.over{color:var(--penalty)}#clock.hit{animation:hit .9s}
 @keyframes hit{0%,60%{background:var(--penalty);color:#000}}
@@ -72,7 +72,7 @@ body.sheet #table,body.sheet #count{display:none}
 .cardhead .num{background:var(--c);color:#fff;font-weight:900;min-width:44px;height:44px;border-radius:22px;display:grid;place-items:center;font-size:18px;border:2px solid #fff}
 .t-code.cardhead .num{color:#2b2100}
 .cardhead .ty{color:var(--mute);font-size:13px}
-.newtag{justify-self:start;background:var(--bolt);color:#1a1400;font-weight:900;font-size:13px;padding:3px 10px;border-radius:999px}
+.newtag{justify-self:start;background:var(--bolt);color:var(--btnink);font-weight:900;font-size:13px;padding:3px 10px;border-radius:999px}
 .art.big{border-radius:12px;overflow:hidden;background:#000}.art.big .bd{cursor:pointer}.art.big .bd:hover circle:last-of-type{stroke:var(--bolt)}.art.big svg{display:block;width:100%;height:auto}
 .art.dark.lit{animation:lit 1.3s ease-out}
 @keyframes lit{0%{filter:brightness(2)}8%{filter:brightness(.6)}16%{filter:brightness(1.6)}60%{filter:brightness(1)}100%{filter:brightness(.1)}}
@@ -103,7 +103,7 @@ body.sheet #table,body.sheet #count{display:none}
 .slots span{height:60px;border-radius:10px;background:#2b2100;color:var(--code);display:grid;place-items:center;font:900 30px 'Noto Sans KR';border:2px solid var(--code)}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,84px));gap:8px}
 .key{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);font-size:20px;font-weight:700}
-.key[data-k="확인"],.key[data-k="가져오기"]{background:var(--bolt);color:#1a1400;font-size:16px}
+.key[data-k="확인"],.key[data-k="가져오기"]{background:var(--bolt);color:var(--btnink);font-size:16px}
 .key[data-k="지움"]{font-size:15px}
 /* 풍향계 */
 .vane{display:grid;gap:10px}.compass{width:min(300px,80vw);justify-self:center;color:var(--ink)}
@@ -119,45 +119,54 @@ body.sheet #table,body.sheet #count{display:none}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cols h4{margin:0 0 6px}.rd{color:var(--red)}.bl{color:#6aa8ff}
 .pick{display:block;width:100%;min-height:48px;text-align:left;margin-bottom:8px;border-radius:10px;border:2px solid transparent;background:var(--bg2);padding:8px 10px;border-left:6px solid var(--c)}
-.pick.on{border-color:var(--bolt);background:#2a2a14}
+.pick.on{border-color:var(--bolt);background:var(--pickon)}
 .pick b{margin-right:4px}
 .sum{text-align:center;font-size:22px}.sum b{color:var(--bolt);font-size:28px}
 .hint{font-size:17px}.hint:empty{display:none}
 .hintlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
 /* 일시정지·끝 */
-.overlay{position:fixed;inset:0;z-index:30;background:#060b14;display:grid;place-items:start center;text-align:center;padding:90px 24px 24px}
+.overlay{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:start center;text-align:center;padding:90px 24px 24px}
 .overlay[hidden]{display:none}
 .overlay h2{font-size:40px;margin-bottom:10px}
 .overlay .menu{width:min(320px,90vw)}
 #end .stars{font-size:48px;color:var(--bolt);letter-spacing:.08em;margin:12px 0}
 #result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 #result div{background:var(--bg2);border-radius:12px;padding:12px;text-align:center}#result b{display:block;font-size:24px}#result span{font-size:13px;color:var(--mute)}
+
+:root{--barbg:rgba(13,22,38,.94);--btnink:#1a1400;--pickon:#2a2a14}
+:root[data-game=love]{color-scheme:light;--bg:#fff5ef;--bg2:#ffe7dc;--ink:#3a2330;--mute:#8a6a70;--bolt:#ff5c8a;--line:#f3c4b5;--barbg:rgba(255,245,239,.95);--btnink:#fff;--pickon:#ffd1dc;--grey:#a08c96}
+:root[data-game=love] body::before,:root[data-game=menu] body::before{display:none}
+:root[data-game=menu]{--bg:#120f1c;--bg2:#1f1a2e;--line:#352d4a}
+.menuhead{padding:18px 2px 6px}.menuhead p{margin:0;color:var(--mute);font-weight:700}.menuhead h1{font-size:clamp(38px,10vw,56px)}
+#games{display:grid;gap:16px;margin:14px 0 20px}
+.game{border-radius:20px;overflow:hidden;background:var(--bg2);border:1px solid var(--line)}
+.gposter svg,.endart svg{display:block;width:100%;height:auto}.endart{margin:-16px -16px 0;overflow:hidden}
+.gbody{padding:14px 16px 16px;display:grid;gap:8px}.gbody h2{font-size:30px}
+.g-love{background:#fff1ea;color:#3a2330;border-color:#f3c4b5}.g-love .gtag{color:#d23d6e}.g-love .btn{background:#ff5c8a;color:#fff}.g-love .btn.ghost{background:#ffe0e8;color:#3a2330;border-color:#f3c4b5}
+.g-storm{background:#17233a;color:#eef3fb}.g-storm .gtag{color:#ffd23f}.g-storm .btn{background:#ffd23f;color:#1a1400}.g-storm .btn.ghost{background:#24324d;color:#eef3fb}
+.gtag{margin:0;font-weight:700;font-size:14px}.gstory{margin:0;font-size:15px;opacity:.9}
+.paper{background:#fff8f0;color:#3a2330;border-radius:10px;padding:16px;font-size:16px;box-shadow:inset 0 0 0 2px #f1dcc8}
+.paper.pink{background:#fff0f4}.paper.mint{background:#effaf4}.paper h4{margin:0 0 8px;font-size:18px}.paper p{margin:0 0 8px}.paper .sign{text-align:right;color:#a0523d;margin:0}
+.recipe,.fw,.memo2{margin:0;padding-left:20px;display:grid;gap:6px}.fw{list-style:none;padding:0}.fw b{display:inline-block;min-width:5em}
+.chat{background:#f2eef7;border-radius:14px;padding:10px;display:grid;gap:8px;color:#2b2233}
+.chathead{font-weight:900}.chathead span{font-weight:400;color:#7a6a88;font-size:13px;margin-left:6px}
+.bub{max-width:82%;padding:8px 12px;border-radius:16px;font-size:15px;line-height:1.45}
+.bub.s{background:#fff;justify-self:start;border-bottom-left-radius:4px}.bub.h{background:#ffd23f;justify-self:end;border-bottom-right-radius:4px}
+.bub.live{background:#ffe0e8}.chatpic{display:block;width:210px;max-width:100%}
+.sel{display:grid;gap:10px}.selrow{display:grid;grid-template-columns:4.5em 52px minmax(0,1fr) 52px;gap:8px;align-items:center}
+.selrow b{text-align:center;font-size:18px;background:var(--bg2);border-radius:10px;padding:10px 4px;border:1px solid var(--line)}
+.sellbl{font-weight:700;color:var(--mute)}
+.keysm{display:grid;gap:10px}.notes{min-height:44px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.notes i{font-style:normal;color:#fff;font-weight:900;width:34px;height:34px;border-radius:17px;display:grid;place-items:center}
+.piano{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.pk{min-height:110px;border-radius:0 0 10px 10px;border:2px solid #fff;background:var(--kc);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;color:#fff;font-weight:900;font-size:16px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.pk:active{filter:brightness(1.25)}
 </style>
 </head>
 <body>
 <section class="screen" id="intro">
-  <div class="poster">
-    <svg viewBox="0 0 400 300" aria-hidden="true">
-      <rect width="400" height="300" fill="#0a1220"/>
-      <path class="bolt" d="M268 0 L238 70 L262 70 L226 150" fill="none" stroke="#ffe680" stroke-width="5"/>
-      <rect class="bolt" width="400" height="300" fill="#cfe0ff" fill-opacity=".3"/>
-      <path d="M0 230 Q90 160 190 150 Q290 140 400 210 L400 300 L0 300 Z" fill="#141f33"/>
-      <path d="M0 260 Q120 220 240 236 Q330 248 400 236 L400 300 L0 300 Z" fill="#0b1322"/>
-      <rect x="160" y="104" width="64" height="50" fill="#26344d"/><path d="M160 104 a32 28 0 0 1 64 0z" fill="#33456a"/>
-      <rect x="186" y="124" width="12" height="16" fill="#ffd23f"/>
-      <line x1="232" y1="154" x2="232" y2="92" stroke="#556" stroke-width="3"/><path d="M220 92 h24 M238 87 l7 5 l-7 5" stroke="#8b6b3a" stroke-width="3" fill="none"/>
-      <g stroke="#9fc3e0" stroke-width="1.4" opacity=".55">
-        <line x1="20" y1="20" x2="12" y2="42"/><line x1="70" y1="60" x2="62" y2="82"/><line x1="120" y1="10" x2="112" y2="32"/><line x1="320" y1="40" x2="312" y2="62"/><line x1="360" y1="110" x2="352" y2="132"/><line x1="40" y1="130" x2="32" y2="152"/><line x1="300" y1="160" x2="292" y2="182"/><line x1="140" y1="70" x2="132" y2="92"/>
-      </g>
-    </svg>
-    <p>카드 방탈출 · 60분</p>
-    <h1>폭풍의 언덕</h1>
-  </div>
-  <p class="story">산행 도중 갑자기 폭풍이 몰려왔어요. 마을 사람들이 ‘폭풍의 언덕’이라 부르는 산마루에서 바람을 피해 뛰어든 곳은 20년 전 문을 닫은 기상관측소. 휴대폰은 먹통이고, 폭풍은 한 시간 뒤 가장 거세져요. 그 전에 관측소의 낡은 송신기로 구조 요청을 보내야 해요.</p>
-  <div class="menu">
-    <button class="btn" id="resume" hidden>이어서 하기</button>
-    <button class="btn" id="startbtn">처음부터 시작</button>
-  </div>
+  <header class="menuhead"><p>폰 한 대로 함께 푸는</p><h1>카드 방탈출</h1></header>
+  <div id="games"></div>
   <details id="rules"><summary>하는 방법</summary>
     <ul class="how">
       <li><span class="dot" style="background:var(--scene)"></span><span><b>장소 카드</b> 그림 속 번호를 누르거나 <b>번호 입력</b>에 넣으면 그 카드가 펼쳐져요.</span></li>
@@ -168,16 +177,16 @@ body.sheet #table,body.sheet #count{display:none}
       <li><span class="dot" style="background:var(--penalty)"></span><span>틀린 결합, 틀린 코드, 틀린 조작은 <b>시간이 깎여요</b>.</span></li>
       <li><span class="dot" style="background:var(--bolt)"></span><span>막히면 <b>힌트</b>. 카드마다 작은 힌트와 답에 가까운 힌트가 있어요. 60분이 지나도 계속할 수 있어요.</span></li>
     </ul>
-    <p class="small">혼자 해도 되고, 폰 하나를 가운데 두고 여럿이 함께 머리를 맞대도 좋아요. 소리를 켜 두세요. 앱을 벗어나면 자동으로 일시정지되고, 진행은 이 브라우저에 저장돼요.</p>
+    <p class="small">혼자 해도 되고, 폰 하나를 가운데 두고 여럿이 함께 머리를 맞대도 좋아요. 소리를 켜 두세요. 앱을 벗어나면 자동으로 일시정지되고, 게임마다 진행이 이 브라우저에 따로 저장돼요.</p>
   </details>
   <p class="credit" id="ready">불러오는 중…</p>
-  <p class="credit">언락류 카드 방탈출 방식을 본뜬 오리지널 시나리오예요. 장소와 퍼즐은 모두 새로 만들었어요.</p>
+  <p class="credit">언락류 카드 방탈출 방식을 본뜬 오리지널 시나리오예요. 장소, 인물, 퍼즐은 모두 새로 만들었어요.</p>
 </section>
 
 <section class="screen" id="game" hidden>
   <header class="bar">
-    <div class="top"><h2>폭풍의 언덕</h2><span id="clock">60:00</span><button class="small-btn" id="soundbtn" aria-pressed="true">소리 켬</button><button class="small-btn" id="pausebtn" aria-label="일시정지">Ⅱ</button></div>
-    <div id="storm"><i></i></div><div class="stormlbl"><span>폭풍 접근</span><span>정점</span></div>
+    <div class="top"><button class="small-btn" id="menubtn" aria-label="게임 고르기로">←</button><h2 id="gtitle">폭풍의 언덕</h2><span id="clock">60:00</span><button class="small-btn" id="soundbtn" aria-pressed="true">소리 켬</button><button class="small-btn" id="pausebtn" aria-label="일시정지">Ⅱ</button></div>
+    <div id="storm"><i></i></div><div class="stormlbl"><span id="m0">폭풍 접근</span><span id="m1">정점</span></div>
     <nav class="actions"><button class="btn" id="pullbtn">번호 입력</button><button class="btn ghost" id="combbtn">결합</button><button class="btn ghost" id="hintbtn">힌트</button></nav>
   </header>
   <div class="modal" id="modal" hidden></div>
@@ -186,11 +195,12 @@ body.sheet #table,body.sheet #count{display:none}
 </section>
 
 <section class="screen" id="end" hidden>
-  <h2 style="font-size:44px;margin-top:20px">구조 요청 성공</h2>
+  <div class="endart" id="endart"></div>
+  <h2 id="endtitle" style="font-size:44px;margin-top:20px">구조 요청 성공</h2>
   <div class="stars" id="stars"></div>
   <div id="result"></div>
   <p class="story" id="endmsg"></p>
-  <div class="menu"><button class="btn" id="againbtn">처음 화면으로</button></div>
+  <div class="menu"><button class="btn" id="againbtn">게임 고르기로</button></div>
 </section>
 
 <div class="overlay" id="pause" hidden><div><h2>잠시 멈춤</h2><p class="small">시계가 멈췄어요. 그동안 카드는 가려져요.</p><div class="menu"><button class="btn" id="resumebtn">계속하기</button><button class="btn ghost" id="homebtn">처음 화면</button></div></div></div>
@@ -203,7 +213,16 @@ addEventListener('error', e => { const t = '문제가 생겼어요: ' + (e.messa
 /*ENGINE*/
 </script>
 <script>
+/*SCN_STORM*/
+</script>
+<script>
+/*SCN_LOVE*/
+</script>
+<script>
 /*ART*/
+</script>
+<script>
+/*ART_LOVE*/
 </script>
 <script>
 /*APP*/

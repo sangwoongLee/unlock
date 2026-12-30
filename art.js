@@ -130,7 +130,7 @@ const ART = {
     <tr><td>23일</td><td>천둥번개</td><td>남</td><td>992</td></tr>
     <tr><td>24일</td><td>천둥번개</td><td>?</td><td></td></tr></tbody></table>
     <p class="memo">해치 번호를 또 잊었냐고? 번개 치던 날들의 <b>꼬리</b>만 차례로 이으면 되지. 오늘 것도 빼먹지 말 것.<br><span>— 관측소장</span></p>
-    <span class="pencil" aria-hidden="true">64</span></div></div>`,
+    <span class="pencil" data-n="64" aria-hidden="true">64</span></div></div>`,
 
   morse: () => {
     const D = ['−−−−−', '·−−−−', '··−−−', '···−−', '····−', '·····', '−····', '−−···', '−−−··', '−−−−·'];

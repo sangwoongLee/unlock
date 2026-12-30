@@ -1,10 +1,11 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import fs from 'fs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const page = 'file://' + path.join(here, '..', 'index.html');
 const shots = process.env.SHOTS || path.join(here, '..', 'shots');
-import fs from 'fs'; fs.mkdirSync(shots, { recursive: true });
+fs.mkdirSync(shots, { recursive: true });
 const exe = process.env.CHROME_PATH || undefined;
 const b = await chromium.launch(exe ? { executablePath: exe } : {});
 const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
@@ -16,7 +17,7 @@ const pull = async n => { await close(); await p.click('#pullbtn'); for (const c
 const tile = async n => { await close(); await p.click(`.tile[data-n="${n}"]`); await p.waitForTimeout(150); };
 const comb = async (a, c) => { await close(); await p.click('#combbtn'); await p.click(`[data-p="${a}"]`); await p.click(`[data-p="${c}"]`); await p.click('[data-act=go]'); await p.waitForTimeout(150); };
 await p.goto(page); await p.waitForTimeout(1200);
-await p.click('#startbtn'); await p.waitForTimeout(200);
+await p.click('[data-go="storm"][data-mode="new"]'); await p.waitForTimeout(200);
 for (const n of [14, 35, 48, 22, 3]) await pull(n);
 await tile(22); await p.waitForTimeout(200);
 const box = await p.locator('#fogc').boundingBox();

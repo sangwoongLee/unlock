@@ -1,8 +1,9 @@
-// 폭풍의 언덕: 화면
+// 카드 방탈출 모음: 화면
 'use strict';
 {
-const E = ENGINE, C = E.CARDS;
-const KEY = 'storm-hill-save-v1';
+const E = ENGINE;
+let SC = E.SCENARIOS.storm, C = SC.cards;
+const ORDER = ['love', 'storm'];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const TYPE_NAME = { red: '빨강 물건', blue: '파랑 물건', grey: '정보', machine: '기계', code: '코드', scene: '장소', result: '결과', penalty: '벌칙' };
@@ -10,13 +11,23 @@ const now = () => Date.now();
 
 let st = null, sound = true, openCard = null, queue = [], timers = [], ac = null, comboPick = [];
 
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ st, sound })); } catch (e) { /* 저장 못 해도 진행 */ }
+function setScn(sid) {
+  SC = E.SCENARIOS[sid] || E.SCENARIOS.storm; C = SC.cards;
+  document.documentElement.dataset.game = SC.theme;
+  $('#gtitle').textContent = SC.short || SC.title; $('#m0').textContent = SC.meter[0]; $('#m1').textContent = SC.meter[1];
 }
-function load() {
-  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.st && d.st.v === 1) return d; } catch (e) { }
+function save() {
+  if (!st) return;
+  try { localStorage.setItem(E.SCENARIOS[st.sid || 'storm'].saveKey, JSON.stringify({ st, sound })); } catch (e) { /* 저장 못 해도 진행 */ }
+}
+function load(sid) {
+  try {
+    const d = JSON.parse(localStorage.getItem(E.SCENARIOS[sid].saveKey) || 'null');
+    if (d && d.st && d.st.v === 1) { d.st.sid = d.st.sid || sid; return d; }
+  } catch (e) { }
   return null;
 }
+function clearSave(sid) { try { localStorage.removeItem(E.SCENARIOS[sid].saveKey); } catch (e) { } }
 
 // ---------- 소리 ----------
 function audio() {
@@ -44,14 +55,27 @@ function thunder() {
 // ---------- 화면 전환 ----------
 function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; try { $('#' + id).scrollIntoView({ block: 'start' }); } catch (e) { } }
 
+// 첫 화면: 게임 고르기
 function intro() {
+  st = null; document.documentElement.dataset.game = 'menu';
+  $('#games').innerHTML = ORDER.map(id => {
+    const S = E.SCENARIOS[id], d = load(id), can = d && !d.st.won && d.st.seen.length;
+    return `<article class="game g-${S.theme}"><div class="gposter">${C_ART(S.poster)}</div><div class="gbody">
+      <h2>${esc(S.title)}</h2><p class="gtag">${esc(S.tag)}</p><p class="gstory">${esc(S.story)}</p>
+      <div class="row">${can ? `<button class="btn" data-go="${id}" data-mode="resume">이어서 하기</button>` : ''}<button class="btn ${can ? 'ghost' : ''}" data-go="${id}" data-mode="new">${can ? '처음부터' : '시작하기'}</button></div></div></article>`;
+  }).join('');
   show('intro');
-  const d = load();
-  $('#resume').hidden = !(d && !d.st.won && d.st.seen.length);
 }
+$('#games').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  const id = b.dataset.go;
+  if (b.dataset.mode === 'resume') { const d = load(id); if (d) { st = d.st; sound = d.sound !== false; lastPen = st.penalty; syncSound(); return begin(id, false); } }
+  clearSave(id); st = null; lastPen = 0; begin(id, true);
+});
 
-function begin(fresh) {
-  if (fresh || !st) { st = E.newState(now()); E.start(st); }
+function begin(sid, fresh) {
+  setScn(sid);
+  if (fresh || !st) { st = E.newState(now(), sid); E.start(st); }
   else { E.resume(st, now()); }
   show('game'); renderTable(); tick(); save();
 }
@@ -78,12 +102,12 @@ setInterval(() => { if (!$('#game').hidden) tick(); }, 500);
 setInterval(() => { if (st && !st.won && !$('#game').hidden) save(); }, 5000);
 
 // ---------- 테이블 ----------
+const THUMB = { log: '일지', morse: '·−', letter: '편지', chat: '메시지', recipe: '레시피', flowerwords: '꽃말', memo: '쪽지' };
 function thumb(c) {
-  if (c.art === 'log') return '<div class="thumbtxt">일지</div>';
-  if (c.art === 'morse') return '<div class="thumbtxt">·−</div>';
+  if (THUMB[c.art]) return `<div class="thumbtxt">${THUMB[c.art]}</div>`;
   return C_ART(c.dark ? 'basement' : c.art);
 }
-function C_ART(name) { return (ART[name] || (() => ''))(); }
+function C_ART(name) { return (ART[name] || (() => ''))(st ? Math.floor(E.elapsed(st, now()) / 60000) : 0); }
 
 function renderTable() {
   const order = n => ['scene', 'red', 'blue', 'machine', 'code', 'grey', 'result'].indexOf(C[n].type);
@@ -113,10 +137,11 @@ function closeSheet() {
 }
 $('#modal').addEventListener('click', e => {
   // 그림 속 번호를 누르면 그 카드를 가져와요 (번호 입력과 같아요)
-  const g = e.target.closest && e.target.closest('.bd[data-n]');
+  const g = e.target.closest && e.target.closest('.bd[data-n], .pencil[data-n]');
   if (!g || !st) return;
   const n = +g.dataset.n;
   if (E.onTable(st, n)) return viewCard(n);
+  if (E.seen(st, n)) return say(`${n}번은 이미 쓴 카드예요.`, true);
   const r = E.pull(st, n);
   if (!handle(r)) say(r.msg, true);
 });
@@ -126,7 +151,7 @@ function viewCard(n, info = {}) {
   const c = C[n]; openCard = n;
   const isNew = info.isNew ? `<div class="newtag">${c.type === 'penalty' ? '벌칙 카드' : '새 카드'}</div>` : '';
   let body = '';
-  if (c.machine === 'fog') body = fogHTML();
+  if (c.machine === 'fog') body = fogHTML(c);
   else if (c.dark) body = `<div class="art big dark" id="darkart">${C_ART('basement')}</div><p class="small center">카드를 열어 둔 채 기다리면 번개가 쳐요. 번개가 칠 때 번호를 누르거나 번호 입력에 넣어요.</p>`;
   else body = `<div class="art big">${C_ART(c.art)}</div>${c.links ? '<p class="small center">그림 속 번호를 누르면 그 카드를 가져와요.</p>' : ''}`;
   let controls = '';
@@ -134,7 +159,9 @@ function viewCard(n, info = {}) {
   if (c.type === 'code') controls = codeHTML();
   if (c.machine === 'vane') controls = vaneHTML();
   if (c.machine === 'tape') controls = tapeHTML();
-  if (c.machine === 'freq') controls = freqHTML();
+  if (c.machine === 'freq') controls = freqHTML(n);
+  if (c.machine === 'select') controls = selectHTML(n);
+  if (c.machine === 'keys') controls = keysHTML(n);
   if (c.type === 'penalty') controls = `<p class="pen">−${c.penalty / 60}분</p>`;
   const hintBtn = c.hints ? `<button class="btn ghost" data-act="hint">힌트</button>` : '';
   sheet(`${isNew}<div class="cardhead t-${c.type}"><span class="num">${n}</span><div><h3>${esc(c.title)}</h3><span class="ty">${TYPE_NAME[c.type]}</span></div></div>
@@ -156,6 +183,8 @@ function bindCard(n) {
   if (c.machine === 'vane') bindVane(n);
   if (c.machine === 'tape') bindTape(n);
   if (c.machine === 'freq') bindFreq(n);
+  if (c.machine === 'select') bindSelect(n);
+  if (c.machine === 'keys') bindKeys(n);
 }
 
 // 결과 처리: 새로 나온 카드를 차례로 보여 줘요
@@ -176,7 +205,7 @@ function lightning() {
   const left = E.timeLeft(st, now());
   const gap = () => (left < 15 * 60000 ? 3500 : 5500) + Math.random() * 4000;
   const flash = () => {
-    if (openCard !== 3 || !$('#darkart')) return;
+    if (!openCard || !C[openCard].dark || !$('#darkart')) return;
     box.innerHTML = C_ART('basementLit'); box.classList.add('lit');
     timers.push(setTimeout(() => { box.innerHTML = C_ART('basement'); box.classList.remove('lit'); }, 1300));
     timers.push(setTimeout(thunder, 350));
@@ -187,8 +216,8 @@ function lightning() {
 
 // ---------- 김 서린 창문 ----------
 let fogLoop = null;
-function fogHTML() {
-  return `<div class="fog" id="fog"><div class="fogtext" aria-label="창문 글씨">바람개비는<br>시계가 멈춘 그 순간<br>짧은 바늘을 따른다<br><small>12시는 북쪽</small></div><canvas id="fogc"></canvas></div>
+function fogHTML(c) {
+  return `<div class="fog" id="fog"><div class="fogtext" aria-label="창문 글씨">${c.fogText}</div><canvas id="fogc"></canvas></div>
     <p class="small center">손가락으로 문질러 닦아 보세요.</p>`;
 }
 function startFog() {
@@ -240,21 +269,21 @@ function bindCode(n) {
 let vaneDir = 0;
 function vaneSVG() {
   let t = '';
-  E.DIRS.forEach((d, i) => { const a = i * 45 * Math.PI / 180; t += `<text x="${(150 + 118 * Math.sin(a)).toFixed(1)}" y="${(150 - 118 * Math.cos(a) + 6).toFixed(1)}" text-anchor="middle" font-size="${d.length > 1 ? 15 : 19}" font-weight="700" fill="currentColor">${d}</text>`; });
+  C[openCard].dirs.forEach((d, i) => { const a = i * 45 * Math.PI / 180; t += `<text x="${(150 + 118 * Math.sin(a)).toFixed(1)}" y="${(150 - 118 * Math.cos(a) + 6).toFixed(1)}" text-anchor="middle" font-size="${d.length > 1 ? 15 : 19}" font-weight="700" fill="currentColor">${d}</text>`; });
   return `<svg viewBox="0 0 300 300" class="compass"><circle cx="150" cy="150" r="96" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2"/>${t}
     <g id="arrow" style="transform:rotate(${vaneDir * 45}deg);transform-origin:150px 150px"><line x1="150" y1="215" x2="150" y2="75" stroke="#b7791f" stroke-width="8"/><polygon points="150,58 136,86 164,86" fill="#b7791f"/><polygon points="150,200 130,232 170,232" fill="#8b6b3a"/></g>
     <circle cx="150" cy="150" r="9" fill="#8b6b3a"/></svg>`;
 }
 function vaneHTML() {
   return `<div class="vane">${vaneSVG()}<div class="row"><button class="btn ghost" data-v="-1">↺ 왼쪽으로</button><button class="btn ghost" data-v="1">오른쪽으로 ↻</button></div>
-    <button class="btn" data-v="lock">이 방향으로 고정 (<span id="vd">${E.DIRS[vaneDir]}</span>)</button></div>`;
+    <button class="btn" data-v="lock">이 방향으로 고정 (<span id="vd">${C[openCard].dirs[vaneDir]}</span>)</button></div>`;
 }
 function bindVane(n) {
   $('#modal').querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
     const v = b.dataset.v;
     if (v === 'lock') { const r = E.operate(st, n, vaneDir, now()); if (!handle(r)) say(r.msg, true); return; }
     vaneDir = (vaneDir + Number(v) + 8) % 8;
-    $('#arrow').style.transform = `rotate(${vaneDir * 45}deg)`; $('#vd').textContent = E.DIRS[vaneDir];
+    $('#arrow').style.transform = `rotate(${vaneDir * 45}deg)`; $('#vd').textContent = C[n].dirs[vaneDir];
   });
 }
 
@@ -268,7 +297,7 @@ function bindTape(n) {
   $('#modal').querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     const r = E.operate(st, n, null, now());
     if (!r.ok) return say(r.msg, true);
-    stopTimers(); playMorse('145', b.dataset.t === 'slow' ? 320 : 180); say('테이프가 돌아가요…');
+    stopTimers(); playMorse(C[n].morse, b.dataset.t === 'slow' ? 320 : 180); say('테이프가 돌아가요…');
   });
 }
 function playMorse(digits, u) {
@@ -285,16 +314,58 @@ function playMorse(digits, u) {
 }
 
 // ---------- 송신기 ----------
-let freq = [0, 0, 0];
-function freqHTML() {
+const freqs = {};
+function freqHTML(n) {
+  const freq = freqs[n] = freqs[n] || Array(C[n].digits || 3).fill(0);
   return `<div class="freq">${freq.map((d, i) => `<div class="dial"><button class="key" data-f="${i}:1">▲</button><span id="fd${i}">${d}</span><button class="key" data-f="${i}:-1">▼</button></div>`).join('')}</div>
     <button class="btn" data-f="send">송신</button>`;
 }
 function bindFreq(n) {
+  const freq = freqs[n];
   $('#modal').querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
     const v = b.dataset.f;
     if (v === 'send') { const r = E.operate(st, n, freq.join(''), now()); if (!handle(r)) say(r.msg, true); return; }
     const [i, d] = v.split(':').map(Number); freq[i] = (freq[i] + d + 10) % 10; $('#fd' + i).textContent = freq[i];
+  });
+}
+
+// ---------- 고르기 기계 (오븐, 고백 무대) ----------
+const sels = {};
+function selectHTML(n) {
+  const c = C[n], v = sels[n] = sels[n] || c.selectors.map(() => 0);
+  return `<div class="sel">${c.selectors.map((s, i) => `<div class="selrow"><span class="sellbl">${esc(s.label)}</span>
+    <button class="key" data-s="${i}:-1" aria-label="${esc(s.label)} 이전">◀</button><b id="sv${i}">${esc(s.options[v[i]])}</b><button class="key" data-s="${i}:1" aria-label="${esc(s.label)} 다음">▶</button></div>`).join('')}</div>
+    <button class="btn" data-s="go">${c.win ? '이대로 준비 완료' : '확인'}</button>`;
+}
+function bindSelect(n) {
+  const c = C[n], v = sels[n];
+  $('#modal').querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+    const k = b.dataset.s;
+    if (k === 'go') { const r = E.operate(st, n, c.selectors.map((s, i) => s.options[v[i]]).join(','), now()); if (!handle(r)) say(r.msg, true); return; }
+    const [i, d] = k.split(':').map(Number), L = c.selectors[i].options.length;
+    v[i] = (v[i] + d + L) % L; $('#sv' + i).textContent = c.selectors[i].options[v[i]];
+  });
+}
+
+// ---------- 건반 기계 (오르골) ----------
+function keysHTML(n) {
+  const c = C[n];
+  return `<div class="keysm"><div class="notes" id="notes" aria-live="polite"></div>
+    <div class="piano">${c.keys.map((k, i) => `<button class="pk" data-k="${i}" style="--kc:${k.c}"><span>${k.n}</span></button>`).join('')}</div>
+    <div class="row"><button class="btn ghost" data-k="del">한 음 지우기</button><button class="btn" data-k="go">이대로 연주</button></div></div>`;
+}
+function bindKeys(n) {
+  const c = C[n]; let seq = [];
+  const draw = () => { $('#notes').innerHTML = seq.length ? seq.map(i => `<i style="background:${c.keys[i].c}">${c.keys[i].n}</i>`).join('') : `<span class="small">건반을 ${c.length}번 눌러요</span>`; };
+  draw();
+  $('#modal').querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === 'del') seq.pop();
+    else if (k === 'go') {
+      if (seq.length !== c.length) return say(`음 ${c.length}개를 쳐 주세요.`, true);
+      const r = E.operate(st, n, seq.map(i => c.keys[i].n).join(''), now()); if (handle(r)) return; say(r.msg, true); seq = [];
+    } else if (seq.length < c.length) { seq.push(+k); beep(260, c.keys[+k].f); }
+    draw();
   });
 }
 
@@ -371,6 +442,7 @@ function pauseGame() {
 $('#pausebtn').onclick = pauseGame;
 $('#resumebtn').onclick = () => { E.resume(st, now()); $('#pause').hidden = true; save(); tick(); };
 $('#homebtn').onclick = () => { $('#pause').hidden = true; save(); intro(); };
+$('#menubtn').onclick = () => { if (st && !st.won) { E.pause(st, now()); save(); } intro(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && st && !st.won && !$('#game').hidden && !st.paused) pauseGame(); });
 
 function finish() {
@@ -379,15 +451,13 @@ function finish() {
   const s = E.stars(st, now()), used = E.elapsed(st, now());
   $('#stars').textContent = '★'.repeat(s) + '☆'.repeat(5 - s);
   $('#result').innerHTML = `<div><b>${fmt(used).replace('+', '')}</b><span>걸린 시간</span></div><div><b>${Math.round(st.penalty / 60)}분</b><span>벌칙</span></div><div><b>${st.hints.length}회</b><span>힌트</span></div>`;
-  $('#endmsg').textContent = used <= E.LIMIT_MS
-    ? '“여기는 산악구조대. 관측소 불빛 확인했다, 곧 도착한다!” 폭풍이 가장 거세지기 전에 구조 요청이 닿았어요.'
-    : '폭풍이 정점을 지나고서야 신호가 닿았어요. 그래도 모두 무사히 구조됐어요!';
+  $('#endtitle').textContent = SC.winTitle;
+  $('#endart').innerHTML = C_ART(SC.endArt || SC.poster);
+  $('#endmsg').textContent = used <= E.LIMIT_MS ? SC.endWin : SC.endLate;
   show('end');
 }
 
-$('#startbtn').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { } st = null; lastPen = 0; begin(true); };
-$('#resume').onclick = () => { const d = load(); if (d) { st = d.st; sound = d.sound !== false; lastPen = st.penalty; } begin(false); syncSound(); };
-$('#againbtn').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { } st = null; intro(); };
+$('#againbtn').onclick = () => { if (st) clearSave(st.sid || 'storm'); st = null; intro(); };
 $('#pullbtn').onclick = pullSheet;
 $('#combbtn').onclick = () => { comboPick = []; combineSheet(); };
 $('#hintbtn').onclick = hintSheet;
@@ -397,7 +467,7 @@ $('#soundbtn').onclick = () => { sound = !sound; syncSound(); save(); if (sound)
 // 시작
 const hotBoot = d => {
   if (st) { syncSound(); return; } // 이미 시작했으면 그대로 둬요
-  if (d && d.st && d.st.v === 1) { st = d.st; sound = d.sound !== false; lastPen = st.penalty; syncSound(); if (!st.won) { show('game'); renderTable(); tick(); if (st.paused) $('#pause').hidden = false; return; } }
+  if (d && d.st && d.st.v === 1) { setScn(d.st.sid || 'storm'); st = d.st; st.sid = st.sid || 'storm'; sound = d.sound !== false; lastPen = st.penalty; syncSound(); if (!st.won) { show('game'); renderTable(); tick(); if (st.paused) $('#pause').hidden = false; return; } }
   syncSound(); intro();
 };
 // 화면을 먼저 띄우고, 저장된 진행은 그다음에 불러와요. 미리보기 환경이 달라도 버튼은 늘 동작하게.
@@ -406,5 +476,5 @@ const boot = d => { if (booted) return; booted = true; try { hotBoot(d); } catch
 try { window.claude?.hot?.snapshot?.(() => ({ st, sound })); } catch (e) { }
 try { if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? null); } catch (e) { boot(null); }
 setTimeout(() => boot(null), 1200);
-$('#ready').textContent = '준비 완료 · 5판';
+$('#ready').textContent = '준비 완료 · 6판';
 }
