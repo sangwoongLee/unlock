@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>폭풍의 언덕</title>
+<meta name="claude:search" content="폭풍 치는 산 위 폐관측소에서 60분 안에 구조 요청을 보내는 카드 방탈출 게임이에요. 번호 카드를 펼치고, 빨강과 파랑 카드를 결합하고, 숨은 숫자와 기계 퍼즐을 풀어요. 김 서린 창문 닦기, 번개가 칠 때만 보이는 지하실, 모스 부호 테이프 같은 퍼즐이 있어요. 언락류 협력 퍼즐 보드게임을 폰 한 대로 즐기는 한국어 웹 게임이에요.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1626;--bg2:#17233a;--ink:#eef3fb;--mute:#a9b6cc;--bolt:#ffd23f;--line:#2c3b58;--rain:.3;
+--red:#e5483b;--blue:#2f7fe3;--grey:#8b95a7;--machine:#2fb36f;--code:#f0c23a;--scene:#8a6fe0;--result:#5fc3c9;--penalty:#ff7a1a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:var(--rain);z-index:0;
+ background:repeating-linear-gradient(105deg,transparent 0 18px,rgba(159,195,224,.18) 18px 19px,transparent 19px 41px);background-size:80px 80px;animation:rain .5s linear infinite}
+@keyframes rain{to{background-position:-24px 80px}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}.bolt{animation:none!important}}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--bolt);outline-offset:2px}
+.screen{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:16px 16px 48px}
+h1,h2,h3{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;line-height:1.1;margin:0}
+/* 첫 화면 */
+.poster{margin:-16px -16px 0;position:relative;background:linear-gradient(#060b14,#1b2944);overflow:hidden}
+.poster svg{display:block;width:100%;height:auto}
+.poster h1{position:absolute;left:20px;bottom:18px;font-size:clamp(40px,11vw,64px);color:var(--ink);text-shadow:0 3px 0 #000}
+.poster p{position:absolute;left:22px;bottom:clamp(76px,19vw,100px);margin:0;color:var(--bolt);font-weight:700;letter-spacing:.02em}
+.bolt{animation:flash 7s infinite}
+@keyframes flash{0%,86%,90%,100%{opacity:0}87%,89%,91%{opacity:1}}
+.story{font-size:17px;margin:18px 0}
+.menu{display:grid;gap:10px;margin:20px 0}
+.btn{min-height:48px;border:0;border-radius:12px;padding:10px 16px;background:var(--bolt);color:#1a1400;font-weight:900;font-size:16px}
+.btn.ghost{background:var(--bg2);color:var(--ink);border:1px solid var(--line);font-weight:700}
+.btn:disabled{opacity:.4}
+details{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.how{margin:0 0 12px;padding-left:0;list-style:none;display:grid;gap:10px}
+.how li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.dot{width:24px;height:24px;border-radius:6px;margin-top:2px}
+.credit{color:var(--mute);font-size:13px;margin-top:22px}
+/* 게임 화면 */
+header.bar{position:sticky;top:0;z-index:5;margin:-16px -16px 12px;padding:10px 16px;background:rgba(13,22,38,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .top{display:flex;align-items:center;gap:10px}
+.bar h2{font-size:22px;flex:1}
+#clock{font:900 26px/1 'Noto Sans KR',sans-serif;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:10px;background:var(--bg2)}
+#clock.low{color:var(--bolt)}#clock.over{color:var(--penalty)}#clock.hit{animation:hit .9s}
+@keyframes hit{0%,60%{background:var(--penalty);color:#000}}
+.small-btn{min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);padding:0 10px;font-size:14px}
+#storm{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+#storm i{display:block;height:100%;background:linear-gradient(90deg,#5b7fb8,var(--bolt),var(--penalty))}
+.stormlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:3px}
+#table{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media(max-width:380px){#table{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;border-radius:14px;border:0;background:var(--bg2);overflow:hidden;border-top:6px solid var(--c)}
+.tile .art{display:block;aspect-ratio:400/260;background:#000;overflow:hidden}.tile .art svg{display:block;width:100%;height:100%}
+.tile .head{display:flex;gap:8px;align-items:center;padding:8px 10px 0}.tile .num{flex:none;background:var(--c);color:#fff;font-weight:900;min-width:32px;height:32px;border-radius:16px;display:grid;place-items:center;border:2px solid #fff;font-size:14px}
+.t-code .num{color:#2b2100}
+.tile .nm{font-weight:700;font-size:15px;line-height:1.3}
+.tile .ty{padding:2px 10px 10px 50px;font-size:13px;color:var(--mute)}
+.thumbtxt{display:grid;place-items:center;height:100%;background:#efe7d4;color:#3a2a20;font:900 28px 'Black Han Sans',sans-serif}
+.t-red{--c:var(--red)}.t-blue{--c:var(--blue)}.t-grey{--c:var(--grey)}.t-machine{--c:var(--machine)}.t-code{--c:var(--code)}.t-scene{--c:var(--scene)}.t-result{--c:var(--result)}.t-penalty{--c:var(--penalty)}
+#count{color:var(--mute);font-size:13px;margin:12px 2px}
+.actions{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:8px;margin-top:10px}
+/* 시트 */
+.modal{position:relative;z-index:4;margin:0 0 14px;scroll-margin-top:170px}
+body.sheet #table,body.sheet #count{display:none}
+.modal[hidden]{display:none}
+.panel{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.panel h3{font-size:24px}
+.cardhead{display:flex;gap:12px;align-items:center;border-left:6px solid var(--c);padding-left:10px}
+.cardhead .num{background:var(--c);color:#fff;font-weight:900;min-width:44px;height:44px;border-radius:22px;display:grid;place-items:center;font-size:18px;border:2px solid #fff}
+.t-code.cardhead .num{color:#2b2100}
+.cardhead .ty{color:var(--mute);font-size:13px}
+.newtag{justify-self:start;background:var(--bolt);color:#1a1400;font-weight:900;font-size:13px;padding:3px 10px;border-radius:999px}
+.art.big{border-radius:12px;overflow:hidden;background:#000}.art.big .bd{cursor:pointer}.art.big .bd:hover circle:last-of-type{stroke:var(--bolt)}.art.big svg{display:block;width:100%;height:auto}
+.art.dark.lit{animation:lit 1.3s ease-out}
+@keyframes lit{0%{filter:brightness(2)}8%{filter:brightness(.6)}16%{filter:brightness(1.6)}60%{filter:brightness(1)}100%{filter:brightness(.1)}}
+.text{margin:0;font-size:16px}
+.small{font-size:13px;color:var(--mute);margin:0}.center{text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.msg{min-height:0;font-weight:700}.msg:empty{display:none}.msg.bad{color:#ffb08a}.msg.good{color:#9be7b8}
+.pen{font:900 44px 'Black Han Sans',sans-serif;color:var(--penalty);margin:0;text-align:center}
+/* 일지 */
+.log{background:#3a2a20;border-radius:12px;padding:10px}
+.logpage{position:relative;background:#efe7d4;color:#2b2b2b;border-radius:6px;padding:14px 14px 18px;font-size:15px}
+.logpage h4{margin:0 0 8px;font-size:17px}
+.logpage table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.logpage th,.logpage td{border-bottom:1px solid #c9bc9b;padding:4px 6px;text-align:center}
+.logpage td:nth-child(2){font-size:14px}
+.memo{font-family:'Noto Sans KR',serif;margin:12px 0 0;line-height:1.6}.memo span{display:block;text-align:right;color:#6b4a2f}
+.pencil{position:absolute;right:6px;bottom:2px;font-size:11px;color:#a99c80;transform:rotate(-14deg)}
+.morse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#efe7d4;color:#2b2b2b;border-radius:10px;padding:12px}
+.morse p{grid-column:1/-1;margin:4px 0 0;font-size:14px}.morse div{display:flex;gap:12px;align-items:center;font-size:20px}.morse b{width:20px}.morse span{letter-spacing:.18em;font-weight:900}
+/* 창문 */
+.fog{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:linear-gradient(#24364f,#0e1625);border:10px solid #5b6f88}
+.fogtext{position:absolute;inset:0;display:grid;place-items:center;text-align:center;transform:scaleX(-1);font:400 clamp(22px,6.5vw,36px)/1.35 'Black Han Sans',sans-serif;color:#f3f7fb;text-shadow:0 0 6px #9fc3e0}
+.fogtext small{font-size:.6em}
+.fog canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+/* 코드 */
+.code{display:grid;gap:10px;justify-items:center}
+.slots{display:grid;grid-template-columns:repeat(4,52px);gap:8px}.slots.two{grid-template-columns:repeat(2,52px)}
+.slots span{height:60px;border-radius:10px;background:#2b2100;color:var(--code);display:grid;place-items:center;font:900 30px 'Noto Sans KR';border:2px solid var(--code)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,84px));gap:8px}
+.key{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);font-size:20px;font-weight:700}
+.key[data-k="확인"],.key[data-k="가져오기"]{background:var(--bolt);color:#1a1400;font-size:16px}
+.key[data-k="지움"]{font-size:15px}
+/* 풍향계 */
+.vane{display:grid;gap:10px}.compass{width:min(300px,80vw);justify-self:center;color:var(--ink)}
+#arrow{transition:transform .35s}
+/* 테이프 */
+.tape{display:grid;gap:10px}.bulb{width:80px;height:80px;border-radius:50%;justify-self:center;background:#3b2a12;border:4px solid #5b4a2f;transition:background .03s}
+.bulb.on{background:#ffd23f;box-shadow:0 0 40px #ffd23f}
+/* 송신기 */
+.freq{display:flex;gap:12px;justify-content:center}
+.dial{display:grid;gap:6px;justify-items:center}.dial span{width:64px;height:72px;display:grid;place-items:center;font:900 40px 'Noto Sans KR';background:#062b19;color:#7dffb2;border-radius:10px}
+.dial .key{width:64px}
+/* 결합·힌트 */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cols h4{margin:0 0 6px}.rd{color:var(--red)}.bl{color:#6aa8ff}
+.pick{display:block;width:100%;min-height:48px;text-align:left;margin-bottom:8px;border-radius:10px;border:2px solid transparent;background:var(--bg2);padding:8px 10px;border-left:6px solid var(--c)}
+.pick.on{border-color:var(--bolt);background:#2a2a14}
+.pick b{margin-right:4px}
+.sum{text-align:center;font-size:22px}.sum b{color:var(--bolt);font-size:28px}
+.hint{font-size:17px}.hint:empty{display:none}
+.hintlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+/* 일시정지·끝 */
+.overlay{position:fixed;inset:0;z-index:30;background:#060b14;display:grid;place-items:start center;text-align:center;padding:90px 24px 24px}
+.overlay[hidden]{display:none}
+.overlay h2{font-size:40px;margin-bottom:10px}
+.overlay .menu{width:min(320px,90vw)}
+#end .stars{font-size:48px;color:var(--bolt);letter-spacing:.08em;margin:12px 0}
+#result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+#result div{background:var(--bg2);border-radius:12px;padding:12px;text-align:center}#result b{display:block;font-size:24px}#result span{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<section class="screen" id="intro">
+  <div class="poster">
+    <svg viewBox="0 0 400 300" aria-hidden="true">
+      <rect width="400" height="300" fill="#0a1220"/>
+      <path class="bolt" d="M268 0 L238 70 L262 70 L226 150" fill="none" stroke="#ffe680" stroke-width="5"/>
+      <rect class="bolt" width="400" height="300" fill="#cfe0ff" fill-opacity=".3"/>
+      <path d="M0 230 Q90 160 190 150 Q290 140 400 210 L400 300 L0 300 Z" fill="#141f33"/>
+      <path d="M0 260 Q120 220 240 236 Q330 248 400 236 L400 300 L0 300 Z" fill="#0b1322"/>
+      <rect x="160" y="104" width="64" height="50" fill="#26344d"/><path d="M160 104 a32 28 0 0 1 64 0z" fill="#33456a"/>
+      <rect x="186" y="124" width="12" height="16" fill="#ffd23f"/>
+      <line x1="232" y1="154" x2="232" y2="92" stroke="#556" stroke-width="3"/><path d="M220 92 h24 M238 87 l7 5 l-7 5" stroke="#8b6b3a" stroke-width="3" fill="none"/>
+      <g stroke="#9fc3e0" stroke-width="1.4" opacity=".55">
+        <line x1="20" y1="20" x2="12" y2="42"/><line x1="70" y1="60" x2="62" y2="82"/><line x1="120" y1="10" x2="112" y2="32"/><line x1="320" y1="40" x2="312" y2="62"/><line x1="360" y1="110" x2="352" y2="132"/><line x1="40" y1="130" x2="32" y2="152"/><line x1="300" y1="160" x2="292" y2="182"/><line x1="140" y1="70" x2="132" y2="92"/>
+      </g>
+    </svg>
+    <p>카드 방탈출 · 60분</p>
+    <h1>폭풍의 언덕</h1>
+  </div>
+  <p class="story">산행 도중 갑자기 폭풍이 몰려왔어요. 마을 사람들이 ‘폭풍의 언덕’이라 부르는 산마루에서 바람을 피해 뛰어든 곳은 20년 전 문을 닫은 기상관측소. 휴대폰은 먹통이고, 폭풍은 한 시간 뒤 가장 거세져요. 그 전에 관측소의 낡은 송신기로 구조 요청을 보내야 해요.</p>
+  <div class="menu">
+    <button class="btn" id="resume" hidden>이어서 하기</button>
+    <button class="btn" id="startbtn">처음부터 시작</button>
+  </div>
+  <details id="rules"><summary>하는 방법</summary>
+    <ul class="how">
+      <li><span class="dot" style="background:var(--scene)"></span><span><b>장소 카드</b> 그림 속 번호를 누르거나 <b>번호 입력</b>에 넣으면 그 카드가 펼쳐져요.</span></li>
+      <li><span class="dot" style="background:var(--red)"></span><span><b>빨강</b>과 <b>파랑</b> 카드는 <b>결합</b>할 수 있어요. 두 번호를 더한 번호의 카드가 나와요.</span></li>
+      <li><span class="dot" style="background:var(--machine)"></span><span><b>초록</b>은 기계예요. 카드를 열고 직접 만지고 돌리고 들어 봐요.</span></li>
+      <li><span class="dot" style="background:var(--code)"></span><span><b>노랑</b>은 코드예요. 숫자 네 개를 찾아 넣어요.</span></li>
+      <li><span class="dot" style="background:var(--grey)"></span><span><b>회색</b>은 정보예요. 그림 구석에 <b>숨은 숫자</b>가 있을 수 있어요.</span></li>
+      <li><span class="dot" style="background:var(--penalty)"></span><span>틀린 결합, 틀린 코드, 틀린 조작은 <b>시간이 깎여요</b>.</span></li>
+      <li><span class="dot" style="background:var(--bolt)"></span><span>막히면 <b>힌트</b>. 카드마다 작은 힌트와 답에 가까운 힌트가 있어요. 60분이 지나도 계속할 수 있어요.</span></li>
+    </ul>
+    <p class="small">혼자 해도 되고, 폰 하나를 가운데 두고 여럿이 함께 머리를 맞대도 좋아요. 소리를 켜 두세요. 앱을 벗어나면 자동으로 일시정지되고, 진행은 이 브라우저에 저장돼요.</p>
+  </details>
+  <p class="credit" id="ready">불러오는 중…</p>
+  <p class="credit">언락류 카드 방탈출 방식을 본뜬 오리지널 시나리오예요. 장소와 퍼즐은 모두 새로 만들었어요.</p>
+</section>
+
+<section class="screen" id="game" hidden>
+  <header class="bar">
+    <div class="top"><h2>폭풍의 언덕</h2><span id="clock">60:00</span><button class="small-btn" id="soundbtn" aria-pressed="true">소리 켬</button><button class="small-btn" id="pausebtn" aria-label="일시정지">Ⅱ</button></div>
+    <div id="storm"><i></i></div><div class="stormlbl"><span>폭풍 접근</span><span>정점</span></div>
+    <nav class="actions"><button class="btn" id="pullbtn">번호 입력</button><button class="btn ghost" id="combbtn">결합</button><button class="btn ghost" id="hintbtn">힌트</button></nav>
+  </header>
+  <div class="modal" id="modal" hidden></div>
+  <div id="table"></div>
+  <p id="count"></p>
+</section>
+
+<section class="screen" id="end" hidden>
+  <h2 style="font-size:44px;margin-top:20px">구조 요청 성공</h2>
+  <div class="stars" id="stars"></div>
+  <div id="result"></div>
+  <p class="story" id="endmsg"></p>
+  <div class="menu"><button class="btn" id="againbtn">처음 화면으로</button></div>
+</section>
+
+<div class="overlay" id="pause" hidden><div><h2>잠시 멈춤</h2><p class="small">시계가 멈췄어요. 그동안 카드는 가려져요.</p><div class="menu"><button class="btn" id="resumebtn">계속하기</button><button class="btn ghost" id="homebtn">처음 화면</button></div></div></div>
+
+<div id="oops" hidden style="position:fixed;z-index:99;left:8px;right:8px;top:8px;background:#ff7a1a;color:#1a0b00;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:700"></div>
+<script>
+addEventListener('error', e => { const t = '문제가 생겼어요: ' + (e.message || e.type) + (e.lineno ? ' (' + e.lineno + ')' : ''); const o = document.getElementById('oops'); if (o) { o.hidden = false; o.textContent = t; } const r = document.getElementById('ready'); if (r) r.textContent = t; });
+</script>
+<script>
+// 폭풍의 언덕: 카드 방탈출 엔진 (화면과 분리된 순수 로직)
+'use strict';
+
+const LIMIT_MS = 60 * 60 * 1000;
+
+// type: scene 장소, red 빨강 물건, blue 파랑 물건, grey 회색 정보, machine 초록 기계,
+//       code 노랑 코드, result 결과, penalty 벌칙
+const CARDS = {
+  1: { type: 'scene', title: '관측소 현관', art: 'hall',
+    text: '비바람에 떠밀려 들어온 낡은 현관. 물이 뚝뚝 떨어지는 우산꽂이, 김이 잔뜩 서린 창문, 2층으로 가는 철문, 멈춘 벽시계가 보여요. 구석에는 지하로 내려가는 계단이 있어요.',
+    links: [14, 22, 35, 48, 3],
+    hints: ['빨강과 파랑 카드가 하나씩 보이나요? 둘을 결합할 수 있어요.', '갈고리 우산(14)과 철문(35)을 결합해 보세요.'] },
+  14: { type: 'red', title: '갈고리 우산', art: 'umbrella',
+    text: '손잡이가 갈고리처럼 휘어진 길쭉한 장우산이에요.',
+    hints: ['갈고리는 무언가를 걸어 당기기 좋아요.', '철문(35)과 결합하세요.'] },
+  35: { type: 'blue', title: '걸쇠 잠긴 철문', art: 'door',
+    text: '2층 계단으로 가는 철문이에요. 문 꼭대기에 걸쇠가 걸려 있는데, 너무 높아서 손이 닿지 않아요.',
+    hints: ['손이 닿지 않으면 긴 물건을 써 보세요.', '갈고리 우산(14)과 결합하세요.'] },
+  48: { type: 'grey', title: '멈춘 벽시계', art: 'clock',
+    text: '유리에 금이 간 채 멈춰 있어요. 폭풍이 시작된 순간 벼락 소리에 멈춘 걸까요?',
+    hints: ['지금 당장 쓰이지는 않아요. 멈춘 시각을 잘 기억해 두세요.', '10시 30분. 짧은 바늘은 10과 11 사이를 가리켜요. 나중에 "방향"과 이어져요.'] },
+  22: { type: 'machine', machine: 'fog', title: '김 서린 창문', art: 'window',
+    text: '창문에 김이 하얗게 서려 있어요. 손가락으로 문질러 닦을 수 있어요. 손을 떼면 김이 다시 서려요.',
+    hints: ['카드를 열고 창문을 손가락으로 문질러 보세요. 글씨가 뒤집혀 있어요.', '거울에 비추거나 오른쪽부터 읽어 보세요. "바람개비는 시계가 멈춘 그 순간 짧은 바늘을 따른다. 12시는 북쪽."'] },
+  3: { type: 'scene', title: '깜깜한 지하실', art: 'basement', dark: true,
+    text: '전기가 나간 지하실은 한 치 앞도 안 보여요. 천장 가까이 난 좁은 창으로 이따금 번개가 비쳐요.',
+    links: [60, 17, 18],
+    hints: ['카드를 열어 둔 채 잠시 기다리면 번개가 쳐요. 그 순간을 놓치지 마세요.', '번개가 치면 발전기(60), 크랭크 손잡이(17), 끊어진 전선(18)이 보여요.'] },
+  60: { type: 'blue', title: '수동 발전기', art: 'generator',
+    text: '비상용 수동 발전기예요. 옆구리에 손잡이를 끼우는 구멍이 비어 있어요.',
+    hints: ['돌릴 손잡이가 필요해요.', '크랭크 손잡이(17)와 결합하세요. 전선은 위험해요.'] },
+  17: { type: 'red', title: '크랭크 손잡이', art: 'crank',
+    text: 'ㄱ자로 꺾인 쇠 손잡이예요. 끝이 육각형이에요.',
+    hints: ['어딘가에 끼워서 돌리는 손잡이예요.', '수동 발전기(60)와 결합하세요.'] },
+  18: { type: 'red', title: '끊어진 전선', art: 'wire',
+    text: '물웅덩이 옆에 끊어진 전선이 늘어져 있어요. 끝에서 파란 불꽃이 튀어요.',
+    hints: ['전선은 함부로 만지면 안 돼요.', '이 카드는 쓸 데가 없어요. 결합하면 벌칙이에요.'] },
+  49: { type: 'result', title: '열린 철문', art: 'opendoor',
+    text: '우산 갈고리를 걸쇠에 걸어 끌어내리자 철문이 삐걱 열렸어요. 계단 위로 2층 관측실이 보여요.',
+    reveals: [2], discards: [14, 35] },
+  77: { type: 'result', title: '발전기 가동', art: 'power',
+    text: '크랭크를 끼워 힘껏 돌리자 발전기가 덜덜거리며 깨어났어요. 관측소 곳곳에 희미한 불이 들어와요. 이제 전기 기계를 쓸 수 있어요.',
+    discards: [17, 60] },
+  2: { type: 'scene', title: '2층 관측실', art: 'office',
+    text: '책상 위에 관측 일지와 테이프 녹음기가 있어요. 벽에는 커다란 기압계, 천장에는 사다리로 올라가는 지붕 해치가 있어요. 해치에는 숫자 자물쇠가 달려 있어요.',
+    links: [53, 27, 16, 41],
+    hints: ['지붕 해치(41)의 비밀번호는 이 방 안에 있어요.', '관측 일지(53)의 메모와 기압계(16)를 함께 보세요.'] },
+  53: { type: 'grey', title: '관측 일지', art: 'log', hidden: [64],
+    text: '마지막으로 쓴 관측 일지예요. 아래에 관측소장의 메모가 있어요.',
+    hints: ['메모의 "꼬리"는 숫자의 끝자리예요. 그리고 책장 귀퉁이를 자세히 보세요.', '천둥번개 친 날(19일 997, 21일 984, 23일 992)의 끝자리 7, 4, 2에 오늘 기압의 끝자리를 이어 붙여요. 귀퉁이 연필 숫자 64도 가져오세요.'],
+    links: [64] },
+  64: { type: 'grey', title: '모스 부호 숫자표', art: 'morse',
+    text: '일지 뒷장에 연필로 그려 둔 표예요. 점(짧게)과 선(길게)으로 숫자를 나타내요.',
+    hints: ['소리나 불빛이 길고 짧게 나오는 기계에 써요.', '점은 짧게, 선은 길게예요. 한 숫자는 늘 다섯 칸이에요.'] },
+  16: { type: 'grey', title: '기압계', art: 'barometer',
+    text: '놋쇠 테두리의 아날로그 기압계예요. 빨간 바늘은 지금 기압, 놋쇠 바늘은 어제 맞춰 둔 기압이에요. 단위는 hPa.',
+    hints: ['큰 눈금은 10, 작은 눈금은 2씩이에요. 놋쇠 바늘(어제)은 일지와 같아요.', '빨간 바늘은 978을 가리켜요.'] },
+  27: { type: 'machine', machine: 'tape', title: '테이프 녹음기', art: 'tape',
+    text: '카세트테이프가 꽂혀 있어요. 라벨에는 "구조대 호출 주파수 — 잊지 않게 녹음해 둠".',
+    hints: ['전기가 들어와야 재생돼요. 소리와 불빛이 길고 짧게 깜빡여요.', '모스 부호 숫자표(64)로 풀면 1, 4, 5. 주파수는 145예요.'] },
+  41: { type: 'code', code: '7428', title: '지붕 해치 자물쇠', art: 'hatch',
+    text: '네 자리 숫자 자물쇠가 걸린 지붕 해치예요. 자물쇠 옆에 "번개는 꼬리로 기억한다"라고 새겨져 있어요.',
+    hints: ['관측 일지(53) 아래의 메모를 따라 네 자리를 만들어요.', '정답은 7428이에요.'] },
+  42: { type: 'result', title: '열린 해치', art: 'openhatch',
+    text: '철컥! 해치가 열리자 비바람이 쏟아져 들어와요. 사다리를 타고 지붕으로 올라가요.',
+    reveals: [4], discards: [41] },
+  4: { type: 'scene', title: '폭풍 치는 지붕', art: 'roof',
+    text: '몸이 휘청일 만큼 바람이 세요. 녹슨 풍향계와 안테나가 달린 낡은 송신기가 있어요.',
+    links: [55, 70],
+    hints: ['풍향계(55)를 맞추면 무언가 나와요.', '방향 단서는 현관 창문(22)의 글씨와 벽시계(48)에 있어요.'] },
+  55: { type: 'machine', machine: 'vane', answer: 7, title: '녹슨 풍향계', art: 'vane',
+    text: '화살표를 돌려 한 방향에 고정할 수 있어요. 받침대에 작은 서랍 같은 홈이 보여요.',
+    hints: ['현관 창문(22)의 글씨와 벽시계(48)를 떠올려 보세요.', '10시 30분의 짧은 바늘은 북서쪽이에요. 북서로 고정하세요.'] },
+  66: { type: 'result', title: '받침대 속 비밀 칸', art: 'drawer',
+    text: '풍향계가 북서를 가리키자 받침대에서 딸깍 소리가 나며 작은 칸이 열렸어요. 기름종이에 싼 부품이 들어 있어요.',
+    reveals: [23], discards: [55] },
+  23: { type: 'red', title: '수정 진동자', art: 'crystal',
+    text: '"송신기 예비 부품"이라고 적힌 작은 금속 부품이에요.',
+    hints: ['송신기 부품이에요.', '낡은 송신기(70)와 결합하세요.'] },
+  70: { type: 'blue', title: '낡은 송신기', art: 'radio',
+    text: '안테나가 달린 무전 송신기예요. 뒤판을 열어 보니 부품 하나가 빠진 자리가 있어요.',
+    hints: ['빠진 부품을 찾아야 해요.', '수정 진동자(23)와 결합하세요.'] },
+  93: { type: 'machine', machine: 'freq', answer: '145', title: '고친 송신기', art: 'radio2',
+    text: '부품을 끼우자 다이얼 불빛이 깜빡여요. 주파수 세 자리를 맞추고 송신 버튼을 누르면 돼요.',
+    discards: [23, 70],
+    hints: ['전기가 들어와 있어야 하고, 주파수는 테이프에 녹음돼 있어요.', '주파수를 145에 맞추고 송신하세요.'] },
+  78: { type: 'penalty', penalty: 180, title: '감전!', art: 'shock',
+    text: '물웅덩이 옆 전선을 발전기에 대려다 찌릿! 한참 동안 손이 저려요.' },
+  52: { type: 'penalty', penalty: 60, title: '손목을 삐끗', art: 'ouch',
+    text: '크랭크로 철문을 억지로 비틀다가 손목만 삐끗했어요.' },
+  88: { type: 'penalty', penalty: 120, title: '합선', art: 'shock',
+    text: '끊어진 전선을 송신기에 대자 펑! 연기가 나요. 다행히 고장 나진 않았지만 놀란 가슴을 진정시켜야 해요.' },
+};
+
+const COMBOS = { '14+35': 49, '17+60': 77, '23+70': 93 };
+const PENALTY_COMBOS = { '17+35': 52, '18+60': 78, '18+70': 88 };
+const WRONG_PENALTY = 60; // 틀린 코드·기계 조작
+const DIRS = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
+
+function newState(now) {
+  return { v: 1, table: [], seen: [], discarded: [], penalty: 0, hints: [], log: [],
+    activeMs: 0, runFrom: now, paused: false, won: false, wonMs: 0, wrong: 0 };
+}
+
+function elapsed(st, now) {
+  if (st.won) return st.wonMs;
+  return st.activeMs + (st.paused || st.runFrom == null ? 0 : now - st.runFrom) + st.penalty * 1000;
+}
+function timeLeft(st, now) { return LIMIT_MS - elapsed(st, now); }
+function pause(st, now) { if (st.paused || st.won) return; st.activeMs += now - st.runFrom; st.paused = true; st.runFrom = null; }
+function resume(st, now) { if (!st.paused || st.won) return; st.paused = false; st.runFrom = now; }
+
+const onTable = (st, n) => st.table.includes(n);
+const seen = (st, n) => st.seen.includes(n);
+const hasPower = st => seen(st, 77);
+
+function reveal(st, n, out) {
+  if (seen(st, n)) return;
+  const c = CARDS[n];
+  st.seen.push(n);
+  if (c.type === 'penalty') { st.penalty += c.penalty; out.push({ kind: 'penalty', n }); return; }
+  st.table.push(n);
+  out.push({ kind: 'card', n });
+  for (const d of c.discards || []) discard(st, d);
+  for (const r of c.reveals || []) reveal(st, r, out);
+}
+function discard(st, n) {
+  st.table = st.table.filter(x => x !== n);
+  if (!st.discarded.includes(n)) st.discarded.push(n);
+}
+
+function start(st) { const out = []; reveal(st, 1, out); return out; }
+
+function visibleNumbers(st) {
+  const s = new Set();
+  for (const n of st.table) for (const l of CARDS[n].links || []) s.add(l);
+  return s;
+}
+
+// 번호로 카드 가져오기
+function pull(st, n) {
+  n = Number(n);
+  if (!CARDS[n] || !visibleNumbers(st).has(n)) {
+    if (seen(st, n)) return { ok: false, msg: `${n}번은 이미 쓴 카드예요.` };
+    return { ok: false, msg: `${n}번은 지금 테이블 어디에도 보이지 않아요. 그림을 더 살펴보세요.` };
+  }
+  if (seen(st, n)) return { ok: false, msg: `${n}번은 이미 펼쳐 놓았어요.`, n };
+  const out = []; reveal(st, n, out);
+  return { ok: true, out };
+}
+
+function combine(st, a, b) {
+  a = Number(a); b = Number(b);
+  if (!onTable(st, a) || !onTable(st, b) || a === b) return { ok: false, msg: '테이블에 있는 서로 다른 카드 두 장을 골라요.' };
+  const ta = CARDS[a].type, tb = CARDS[b].type;
+  const types = [ta, tb].sort().join();
+  if (types !== 'blue,red') return { ok: false, msg: '빨강 카드 한 장과 파랑 카드 한 장만 결합할 수 있어요.' };
+  const key = [a, b].sort((x, y) => x - y).join('+');
+  const sum = a + b;
+  const res = COMBOS[key] || PENALTY_COMBOS[key];
+  if (!res) return { ok: false, sum, msg: `${a} + ${b} = ${sum}. 그런 번호의 카드는 없어요. 이 둘은 서로 맞지 않나 봐요.` };
+  const out = []; reveal(st, res, out);
+  return { ok: true, sum, out };
+}
+
+function enterCode(st, n, val) {
+  const c = CARDS[n];
+  if (!onTable(st, n) || c.type !== 'code') return { ok: false, msg: '코드를 넣을 수 없는 카드예요.' };
+  if (String(val) === c.code) { const out = []; reveal(st, 42, out); return { ok: true, out }; }
+  st.penalty += WRONG_PENALTY; st.wrong++;
+  return { ok: false, wrong: true, msg: `딸깍… 열리지 않아요. 1분이 깎였어요.` };
+}
+
+function operate(st, n, val, now) {
+  const c = CARDS[n];
+  if (!onTable(st, n) || c.type !== 'machine') return { ok: false, msg: '조작할 수 없어요.' };
+  if (c.machine === 'vane') {
+    if (Number(val) === c.answer) { const out = []; reveal(st, 66, out); return { ok: true, out }; }
+    st.penalty += WRONG_PENALTY; st.wrong++;
+    return { ok: false, wrong: true, msg: `${DIRS[val] || '그'}쪽으로 고정하자 돌풍에 바람개비가 휙 돌아가 버렸어요. 1분이 깎였어요.` };
+  }
+  if (c.machine === 'freq') {
+    if (!hasPower(st)) return { ok: false, msg: '다이얼에 불이 들어오지 않아요. 송신하려면 전기가 필요해요.' };
+    if (String(val) === c.answer) {
+      win(st, now);
+      return { ok: true, win: true };
+    }
+    st.penalty += WRONG_PENALTY; st.wrong++;
+    return { ok: false, wrong: true, msg: `${val} 주파수에서는 지직거리는 잡음뿐이에요. 1분이 깎였어요.` };
+  }
+  if (c.machine === 'tape') {
+    if (!hasPower(st)) return { ok: false, msg: '전원 램프가 꺼져 있어요. 전기가 들어와야 재생돼요.' };
+    return { ok: true, play: true };
+  }
+  return { ok: true };
+}
+
+// 승리 시각을 정확히 남기기 위해 화면 쪽에서 now를 넘길 수 있게
+function win(st, now) { st.won = true; st.wonMs = st.activeMs + (st.paused ? 0 : now - st.runFrom) + st.penalty * 1000; }
+
+function useHint(st, n, level) {
+  const id = n + ':' + level;
+  if (!st.hints.includes(id)) st.hints.push(id);
+  return (CARDS[n].hints || [])[level] || '이 카드는 이야기를 알려 줄 뿐이에요.';
+}
+
+function stars(st, now) {
+  const left = timeLeft(st, now) / 60000;
+  let s = left >= 20 ? 5 : left >= 10 ? 4 : left >= 0 ? 3 : 2;
+  s -= Math.floor(st.hints.length / 3);
+  return Math.max(1, s);
+}
+
+const ENGINE = { LIMIT_MS, CARDS, COMBOS, PENALTY_COMBOS, DIRS, newState, elapsed, timeLeft, pause, resume,
+  start, pull, combine, enterCode, operate, win, useHint, stars, visibleNumbers, hasPower, onTable, seen };
+if (typeof module !== 'undefined') module.exports = ENGINE;
+
+</script>
+<script>
+// 카드 그림 (인라인 SVG). 번호 배지는 카드 종류 색을 따라요.
+'use strict';
+const TYPE_COLOR = { red: '#e5483b', blue: '#2f7fe3', grey: '#8b95a7', machine: '#2fb36f', code: '#f0c23a', scene: '#8a6fe0', result: '#5fc3c9', penalty: '#ff7a1a' };
+
+function badge(x, y, n, t) {
+  const c = TYPE_COLOR[t] || '#888';
+  return `<g class="bd" data-n="${n}" role="button" aria-label="${n}번 카드"><circle cx="${x}" cy="${y}" r="24" fill="transparent"/><circle cx="${x}" cy="${y}" r="15" fill="${c}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y + 5.5}" text-anchor="middle" font-size="15" font-weight="800" fill="${t === 'code' ? '#2b2100' : '#fff'}">${n}</text></g>`;
+}
+const svg = (inner, vb = '0 0 400 260') => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR',sans-serif" role="img">${inner}</svg>`;
+const rain = (x, y, w, h, n = 14, col = '#9fc3e0') => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const rx = x + ((i * 37) % w), ry = y + ((i * 53) % h);
+    s += `<line x1="${rx}" y1="${ry}" x2="${rx - 6}" y2="${ry + 16}" stroke="${col}" stroke-width="1.5" opacity=".7"/>`;
+  }
+  return s;
+};
+
+const ART = {
+  hall: () => svg(`
+    <rect width="400" height="260" fill="#253049"/>
+    <rect y="200" width="400" height="60" fill="#3a2a20"/>
+    <g opacity=".25">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<line x1="${i * 55}" y1="200" x2="${i * 55 - 30}" y2="260" stroke="#000"/>`).join('')}</g>
+    <rect x="22" y="48" width="88" height="110" rx="4" fill="#5b6f88"/>
+    <rect x="28" y="54" width="76" height="98" fill="#9fb3c4"/>${rain(30, 56, 70, 90, 10, '#e8f2fb')}
+    <rect x="28" y="54" width="76" height="98" fill="#d7e2ea" opacity=".78"/>
+    <line x1="66" y1="54" x2="66" y2="152" stroke="#5b6f88" stroke-width="4"/>
+    <rect x="150" y="62" width="96" height="140" fill="#4b5563" stroke="#2c323b" stroke-width="5"/>
+    ${[0, 1, 2, 3].map(i => `<circle cx="160" cy="${80 + i * 34}" r="2.5" fill="#2c323b"/><circle cx="236" cy="${80 + i * 34}" r="2.5" fill="#2c323b"/>`).join('')}
+    <rect x="186" y="64" width="24" height="9" fill="#9ca3af"/><circle cx="232" cy="134" r="5" fill="#9ca3af"/>
+    <circle cx="198" cy="30" r="17" fill="#e8e1cf" stroke="#6b4a2f" stroke-width="4"/>
+    <line x1="198" y1="30" x2="189" y2="21" stroke="#222" stroke-width="3"/><line x1="198" y1="30" x2="198" y2="45" stroke="#222" stroke-width="2"/>
+    <rect x="268" y="150" width="36" height="52" rx="3" fill="#6b4a2f"/>
+    <line x1="282" y1="152" x2="276" y2="96" stroke="#1f2937" stroke-width="4"/><path d="M276 96 q-2 -12 8 -12" fill="none" stroke="#1f2937" stroke-width="4"/>
+    <path d="M330 200 l0 -18 l20 0 l0 -14 l20 0 l0 -14 l30 0 l0 46 z" fill="#1b2232"/>
+    <path d="M350 120 l20 0 l0 14" fill="none" stroke="#c9a24a" stroke-width="3"/>
+    <text x="358" y="114" font-size="12" fill="#c9a24a" text-anchor="middle">지하</text>
+    ${badge(66, 103, 22, 'machine')}${badge(286, 136, 14, 'red')}${badge(198, 150, 35, 'blue')}${badge(226, 30, 48, 'grey')}${badge(372, 168, 3, 'scene')}`),
+
+  umbrella: () => svg(`<rect width="400" height="260" fill="#1c2a40"/>
+    <path d="M120 70 Q200 10 280 70 Z" fill="#2c4a6e"/><path d="M120 70 Q140 60 160 70 Q180 60 200 70 Q220 60 240 70 Q260 60 280 70" fill="none" stroke="#8fb3d9" stroke-width="3"/>
+    <line x1="200" y1="30" x2="200" y2="200" stroke="#cbd5e1" stroke-width="5"/>
+    <path d="M200 200 q0 28 -24 28 q-20 0 -20 -18" fill="none" stroke="#e5483b" stroke-width="9" stroke-linecap="round"/>
+    ${rain(110, 100, 180, 120, 12)}`),
+
+  door: () => svg(`<rect width="400" height="260" fill="#253049"/>
+    <rect x="130" y="40" width="140" height="220" fill="#4b5563" stroke="#2c323b" stroke-width="6"/>
+    <rect x="178" y="22" width="44" height="26" rx="3" fill="#9ca3af"/><rect x="172" y="30" width="14" height="10" fill="#6b7280"/>
+    <circle cx="248" cy="160" r="8" fill="#9ca3af"/>
+    <line x1="60" y1="250" x2="60" y2="150" stroke="#f1c27d" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="60" cy="140" r="12" fill="#f1c27d"/><text x="60" y="122" font-size="13" fill="#f1c27d" text-anchor="middle">손이 안 닿아요</text>
+    <path d="M90 100 L165 40" stroke="#fff" stroke-dasharray="5 6" stroke-width="2"/>`),
+
+  clock: () => {
+    let ticks = '';
+    for (let i = 0; i < 12; i++) {
+      const a = i * 30 * Math.PI / 180, x = 200 + 82 * Math.sin(a), y = 130 - 82 * Math.cos(a);
+      ticks += `<text x="${x.toFixed(1)}" y="${(y + 7).toFixed(1)}" font-size="20" font-weight="700" text-anchor="middle" fill="#2b2b2b">${i === 0 ? 12 : i}</text>`;
+    }
+    const h = (10.5 * 30) * Math.PI / 180, hx = 200 + 52 * Math.sin(h), hy = 130 - 52 * Math.cos(h);
+    return svg(`<rect width="400" height="260" fill="#2a2420"/>
+      <circle cx="200" cy="130" r="112" fill="#6b4a2f"/><circle cx="200" cy="130" r="100" fill="#efe7d4"/>${ticks}
+      <line x1="200" y1="130" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#111" stroke-width="9" stroke-linecap="round"/>
+      <line x1="200" y1="130" x2="200" y2="214" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="200" cy="130" r="7" fill="#c9a24a"/>
+      <path d="M140 60 L175 105 L160 120 L215 175" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/>`);
+  },
+
+  window: () => svg(`<rect width="400" height="260" fill="#5b6f88"/><rect x="40" y="20" width="320" height="220" fill="#9fb3c4"/>
+    ${rain(44, 24, 310, 200, 30, '#e8f2fb')}<rect x="40" y="20" width="320" height="220" fill="#dfe8ee" opacity=".85"/>
+    <path d="M120 150 q30 -20 60 0" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".9"/>`),
+
+  basement: () => svg(`<rect width="400" height="260" fill="#05070b"/>
+    <rect x="300" y="18" width="70" height="20" fill="#1b2a44"/>
+    <text x="200" y="140" text-anchor="middle" font-size="16" fill="#3b4656">너무 어두워요…</text>`),
+
+  basementLit: () => svg(`<rect width="400" height="260" fill="#cfd8e6"/>
+    <rect x="300" y="18" width="70" height="20" fill="#fff"/>
+    <rect y="210" width="400" height="50" fill="#8d96a3"/>
+    <rect x="60" y="110" width="140" height="100" rx="8" fill="#2f7fe3"/><circle cx="110" cy="160" r="30" fill="#1d4f91"/>
+    ${[0, 1, 2, 3, 4, 5].map(i => `<line x1="110" y1="160" x2="${110 + 26 * Math.cos(i)}" y2="${160 + 26 * Math.sin(i)}" stroke="#9cc3f5" stroke-width="3"/>`).join('')}
+    <rect x="176" y="150" width="20" height="20" fill="#0d2240"/>
+    <path d="M232 232 l40 0 l0 -10 l10 0" stroke="#4b5563" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <ellipse cx="330" cy="236" rx="52" ry="10" fill="#5d7fa6"/>
+    <path d="M340 160 q-20 40 -10 76" stroke="#111" stroke-width="5" fill="none"/>
+    <path d="M342 158 l8 -10 l-4 10 l10 -6" stroke="#5ab0ff" stroke-width="3" fill="none"/>
+    ${badge(130, 110, 60, 'blue')}${badge(262, 206, 17, 'red')}${badge(366, 170, 18, 'red')}`),
+
+  generator: () => svg(`<rect width="400" height="260" fill="#1b2232"/>
+    <rect x="80" y="60" width="240" height="160" rx="12" fill="#2f7fe3"/><circle cx="170" cy="140" r="52" fill="#1d4f91"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<line x1="170" y1="140" x2="${170 + 46 * Math.cos(i * .785)}" y2="${140 + 46 * Math.sin(i * .785)}" stroke="#9cc3f5" stroke-width="4"/>`).join('')}
+    <polygon points="268,128 282,120 296,128 296,144 282,152 268,144" fill="#0d2240"/><text x="282" y="178" font-size="13" text-anchor="middle" fill="#dbeafe">손잡이 구멍</text>`),
+
+  crank: () => svg(`<rect width="400" height="260" fill="#1b2232"/>
+    <path d="M110 190 L110 80 L290 80" fill="none" stroke="#e5483b" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
+    <polygon points="290,62 306,71 306,89 290,98 274,89 274,71" fill="#9ca3af"/><rect x="96" y="180" width="28" height="50" rx="8" fill="#6b4a2f"/>`),
+
+  wire: () => svg(`<rect width="400" height="260" fill="#10151f"/><ellipse cx="220" cy="210" rx="140" ry="24" fill="#2d4a6b"/>
+    <path d="M40 20 q60 80 160 150" stroke="#111" stroke-width="9" fill="none"/><path d="M200 170 l18 -12 l-6 16 l20 -8 l-10 14" stroke="#5ab0ff" stroke-width="4" fill="none"/>
+    <text x="300" y="80" font-size="40" fill="#ffd23f">⚠</text>`),
+
+  opendoor: () => svg(`<rect width="400" height="260" fill="#253049"/><rect x="130" y="40" width="140" height="220" fill="#151a24"/>
+    <path d="M140 250 l0 -30 l30 0 l0 -30 l30 0 l0 -30 l30 0 l0 -30 l30 0" fill="none" stroke="#c9a24a" stroke-width="4"/>
+    <polygon points="270,40 330,20 330,250 270,260" fill="#4b5563"/><line x1="170" y1="20" x2="250" y2="110" stroke="#e5483b" stroke-width="5"/>`),
+
+  power: () => svg(`<rect width="400" height="260" fill="#16202f"/>
+    <circle cx="200" cy="110" r="70" fill="#ffd23f" opacity=".25"/><circle cx="200" cy="110" r="40" fill="#ffe680"/>
+    <path d="M212 60 L182 118 L204 118 L188 168 L226 100 L204 100 Z" fill="#ff9f1a"/>
+    <text x="200" y="230" font-size="20" text-anchor="middle" fill="#ffe680" font-weight="700">전기가 들어왔어요</text>`),
+
+  office: () => svg(`<rect width="400" height="260" fill="#2b3a52"/><rect y="200" width="400" height="60" fill="#3a2a20"/>
+    <rect x="14" y="38" width="76" height="90" fill="#0e1625"/>${rain(18, 40, 66, 84, 9)}
+    <rect x="40" y="160" width="210" height="14" fill="#6b4a2f"/><rect x="52" y="174" width="12" height="40" fill="#5a3d26"/><rect x="226" y="174" width="12" height="40" fill="#5a3d26"/>
+    <rect x="68" y="140" width="64" height="20" fill="#e9e2cc" stroke="#6b4a2f"/><line x1="100" y1="140" x2="100" y2="160" stroke="#6b4a2f"/>
+    <rect x="160" y="128" width="72" height="32" rx="4" fill="#3d3d3d"/><circle cx="180" cy="144" r="8" fill="#888"/><circle cx="212" cy="144" r="8" fill="#888"/>
+    <circle cx="160" cy="68" r="32" fill="#c9a24a"/><circle cx="160" cy="68" r="26" fill="#efe7d4"/><line x1="160" y1="68" x2="146" y2="50" stroke="#c0392b" stroke-width="3"/>
+    <rect x="290" y="0" width="80" height="18" fill="#1b2232"/><rect x="305" y="18" width="50" height="10" fill="#f0c23a"/>
+    ${[0, 1, 2, 3, 4, 5].map(i => `<line x1="300" y1="${30 + i * 30}" x2="360" y2="${30 + i * 30}" stroke="#a87b4f" stroke-width="5"/>`).join('')}
+    <line x1="300" y1="20" x2="300" y2="200" stroke="#a87b4f" stroke-width="6"/><line x1="360" y1="20" x2="360" y2="200" stroke="#a87b4f" stroke-width="6"/>
+    ${badge(100, 124, 53, 'grey')}${badge(196, 112, 27, 'machine')}${badge(200, 50, 16, 'grey')}${badge(330, 46, 41, 'code')}`),
+
+  log: () => `<div class="log"><div class="logpage">
+    <h4>기상 관측 일지</h4>
+    <table><thead><tr><th>날짜</th><th>날씨</th><th>바람</th><th>기압</th></tr></thead><tbody>
+    <tr><td>18일</td><td>맑음</td><td>남서</td><td>1021</td></tr>
+    <tr><td>19일</td><td>천둥번개</td><td>북</td><td>997</td></tr>
+    <tr><td>20일</td><td>흐림</td><td>서</td><td>1013</td></tr>
+    <tr><td>21일</td><td>천둥번개</td><td>북동</td><td>984</td></tr>
+    <tr><td>22일</td><td>비</td><td>동</td><td>1006</td></tr>
+    <tr><td>23일</td><td>천둥번개</td><td>남</td><td>992</td></tr>
+    <tr><td>24일</td><td>천둥번개</td><td>?</td><td></td></tr></tbody></table>
+    <p class="memo">해치 번호를 또 잊었냐고? 번개 치던 날들의 <b>꼬리</b>만 차례로 이으면 되지. 오늘 것도 빼먹지 말 것.<br><span>— 관측소장</span></p>
+    <span class="pencil" aria-hidden="true">64</span></div></div>`,
+
+  morse: () => {
+    const D = ['−−−−−', '·−−−−', '··−−−', '···−−', '····−', '·····', '−····', '−−···', '−−−··', '−−−−·'];
+    return `<div class="morse">${D.map((d, i) => `<div><b>${i}</b><span>${d}</span></div>`).join('')}<p>· 짧게 &nbsp; − 길게</p></div>`;
+  },
+
+  barometer: () => {
+    const cx = 200, cy = 140, r = 104, lo = 940, hi = 1060, a0 = -120, a1 = 120;
+    const ang = v => (a0 + (v - lo) / (hi - lo) * (a1 - a0)) * Math.PI / 180;
+    let t = '';
+    for (let v = lo; v <= hi; v += 2) {
+      const a = ang(v), big = v % 10 === 0, r2 = big ? r - 16 : r - 8;
+      t += `<line x1="${(cx + r * Math.sin(a)).toFixed(1)}" y1="${(cy - r * Math.cos(a)).toFixed(1)}" x2="${(cx + r2 * Math.sin(a)).toFixed(1)}" y2="${(cy - r2 * Math.cos(a)).toFixed(1)}" stroke="#2b2b2b" stroke-width="${big ? 2.5 : 1.2}"/>`;
+      if (v % 20 === 0) t += `<text x="${(cx + (r - 32) * Math.sin(a)).toFixed(1)}" y="${(cy - (r - 32) * Math.cos(a) + 5).toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2b2b">${v}</text>`;
+    }
+    const nd = (v, len, col, w) => { const a = ang(v); return `<line x1="${cx}" y1="${cy}" x2="${(cx + len * Math.sin(a)).toFixed(1)}" y2="${(cy - len * Math.cos(a)).toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`; };
+    return svg(`<rect width="400" height="260" fill="#2b3a52"/><circle cx="${cx}" cy="${cy}" r="${r + 12}" fill="#c9a24a"/><circle cx="${cx}" cy="${cy}" r="${r + 2}" fill="#f3ecd8"/>${t}
+      <text x="${cx - 62}" y="${cy + 70}" font-size="12" fill="#555" text-anchor="middle">폭풍</text><text x="${cx + 62}" y="${cy + 70}" font-size="12" fill="#555" text-anchor="middle">맑음</text>
+      <text x="${cx}" y="${cy + 46}" font-size="11" fill="#777" text-anchor="middle">hPa</text>
+      ${nd(992, r - 22, '#a07a2c', 5)}${nd(978, r - 6, '#d22', 3)}<circle cx="${cx}" cy="${cy}" r="8" fill="#5b4a2f"/>`, '0 0 400 270');
+  },
+
+  tape: () => svg(`<rect width="400" height="260" fill="#1f2735"/><rect x="60" y="50" width="280" height="170" rx="14" fill="#3d3d3d"/>
+    <rect x="96" y="76" width="208" height="84" rx="8" fill="#d9d2bd"/><circle cx="150" cy="118" r="22" fill="#333"/><circle cx="250" cy="118" r="22" fill="#333"/>
+    <text x="200" y="98" font-size="12" text-anchor="middle" fill="#333">구조대 호출 주파수</text>
+    ${[0, 1, 2, 3].map(i => `<rect x="${96 + i * 54}" y="178" width="44" height="22" rx="4" fill="#666"/>`).join('')}
+    <circle cx="318" cy="70" r="7" fill="#444" class="lamp"/>`),
+
+  hatch: () => svg(`<rect width="400" height="260" fill="#1b2232"/><rect x="80" y="40" width="240" height="160" fill="#4b5563" stroke="#2c323b" stroke-width="6"/>
+    <rect x="160" y="150" width="80" height="70" rx="10" fill="#f0c23a"/><path d="M178 150 v-26 a22 22 0 0 1 44 0 v26" fill="none" stroke="#9ca3af" stroke-width="8"/>
+    ${[0, 1, 2, 3].map(i => `<rect x="${168 + i * 17}" y="176" width="14" height="22" rx="2" fill="#2b2100"/>`).join('')}
+    <text x="200" y="80" font-size="15" text-anchor="middle" fill="#e5e7eb">번개는 꼬리로 기억한다</text>`),
+
+  openhatch: () => svg(`<rect width="400" height="260" fill="#0e1625"/>${rain(0, 0, 400, 200, 40)}
+    <path d="M240 10 L210 80 L232 80 L200 150" fill="none" stroke="#ffe680" stroke-width="6"/>
+    <rect x="110" y="170" width="180" height="90" fill="#4b5563"/><rect x="130" y="180" width="140" height="80" fill="#05070b"/>`),
+
+  roof: () => svg(`<rect width="400" height="260" fill="#0e1625"/>${rain(0, 0, 400, 260, 46)}
+    <path d="M300 0 L262 70 L288 70 L250 140" fill="none" stroke="#ffe680" stroke-width="5"/>
+    <rect y="200" width="400" height="60" fill="#3b4656"/>
+    <line x1="110" y1="200" x2="110" y2="90" stroke="#8b6b3a" stroke-width="6"/><path d="M60 90 L160 90 M150 80 L165 90 L150 100 M70 82 L60 90 L70 98" stroke="#b7791f" stroke-width="6" fill="none"/>
+    <rect x="94" y="180" width="32" height="20" fill="#6b4a2f"/>
+    <rect x="236" y="150" width="96" height="50" rx="6" fill="#2f4f7f"/><line x1="320" y1="150" x2="350" y2="40" stroke="#cbd5e1" stroke-width="4"/>
+    ${badge(150, 130, 55, 'machine')}${badge(284, 140, 70, 'blue')}`),
+
+  vane: () => svg(`<rect width="400" height="260" fill="#0e1625"/>${rain(0, 0, 400, 260, 30)}
+    <line x1="200" y1="240" x2="200" y2="90" stroke="#8b6b3a" stroke-width="8"/><path d="M110 90 L290 90 M270 76 L292 90 L270 104 M126 78 L110 90 L126 102" stroke="#b7791f" stroke-width="8" fill="none"/>
+    <rect x="176" y="210" width="48" height="30" fill="#6b4a2f"/><rect x="186" y="220" width="28" height="10" fill="#3a2a20"/>`),
+
+  drawer: () => svg(`<rect width="400" height="260" fill="#1b2232"/><rect x="110" y="110" width="180" height="100" fill="#6b4a2f"/>
+    <rect x="130" y="80" width="140" height="50" fill="#8a6a45"/><rect x="170" y="90" width="60" height="26" rx="6" fill="#efe7d4"/>`),
+
+  crystal: () => svg(`<rect width="400" height="260" fill="#1b2232"/><rect x="150" y="80" width="100" height="70" rx="12" fill="#c0c7d2"/>
+    <line x1="175" y1="150" x2="175" y2="200" stroke="#e5483b" stroke-width="6"/><line x1="225" y1="150" x2="225" y2="200" stroke="#e5483b" stroke-width="6"/>
+    <text x="200" y="122" font-size="14" text-anchor="middle" fill="#333" font-weight="700">X-TAL</text>`),
+
+  radio: () => svg(`<rect width="400" height="260" fill="#0e1625"/>${rain(0, 0, 400, 260, 26)}
+    <rect x="90" y="110" width="220" height="120" rx="10" fill="#2f7fe3"/><line x1="290" y1="110" x2="330" y2="20" stroke="#cbd5e1" stroke-width="5"/>
+    <rect x="120" y="130" width="110" height="40" rx="5" fill="#0d2240"/><circle cx="270" cy="150" r="20" fill="#1d4f91"/>
+    <rect x="130" y="186" width="40" height="28" fill="#05070b" stroke="#e5483b" stroke-dasharray="4 4" stroke-width="2"/>`),
+
+  radio2: () => svg(`<rect width="400" height="260" fill="#0e1625"/>
+    <rect x="90" y="110" width="220" height="120" rx="10" fill="#2fb36f"/><line x1="290" y1="110" x2="330" y2="20" stroke="#cbd5e1" stroke-width="5"/>
+    <rect x="120" y="130" width="110" height="40" rx="5" fill="#062b19"/><text x="175" y="158" font-size="20" text-anchor="middle" fill="#7dffb2" font-weight="700">_ _ _</text><circle cx="270" cy="150" r="20" fill="#1a6b43"/>`),
+
+  shock: () => svg(`<rect width="400" height="260" fill="#2a1306"/><path d="M220 20 L160 130 L205 130 L170 240 L260 100 L214 100 Z" fill="#ff7a1a"/>
+    <text x="200" y="250" font-size="16" text-anchor="middle" fill="#ffd2a8">시간이 깎였어요</text>`),
+  ouch: () => svg(`<rect width="400" height="260" fill="#2a1306"/><circle cx="200" cy="120" r="60" fill="#ff7a1a"/><text x="200" y="138" font-size="54" text-anchor="middle" fill="#2a1306" font-weight="900">!</text>`),
+};
+
+if (typeof module !== 'undefined') module.exports = { ART, TYPE_COLOR };
+
+</script>
+<script>
+// 폭풍의 언덕: 화면
+'use strict';
+{
+const E = ENGINE, C = E.CARDS;
+const KEY = 'storm-hill-save-v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const TYPE_NAME = { red: '빨강 물건', blue: '파랑 물건', grey: '정보', machine: '기계', code: '코드', scene: '장소', result: '결과', penalty: '벌칙' };
+const now = () => Date.now();
+
+let st = null, sound = true, openCard = null, queue = [], timers = [], ac = null, comboPick = [];
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ st, sound })); } catch (e) { /* 저장 못 해도 진행 */ }
+}
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.st && d.st.v === 1) return d; } catch (e) { }
+  return null;
+}
+
+// ---------- 소리 ----------
+function audio() {
+  if (!sound) return null;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; }
+  return ac;
+}
+function beep(ms, freq = 640) {
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+  o.frequency.value = freq; o.type = 'sine';
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25, t + 0.01);
+  g.gain.setValueAtTime(0.25, t + ms / 1000 - 0.01); g.gain.linearRampToValueAtTime(0, t + ms / 1000);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + ms / 1000 + 0.02);
+}
+function thunder() {
+  const a = audio(); if (!a) return;
+  const len = 2.2, buf = a.createBuffer(1, a.sampleRate * len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = buf; f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = 0.9;
+  s.connect(f).connect(g).connect(a.destination); s.start();
+}
+
+// ---------- 화면 전환 ----------
+function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; try { $('#' + id).scrollIntoView({ block: 'start' }); } catch (e) { } }
+
+function intro() {
+  show('intro');
+  const d = load();
+  $('#resume').hidden = !(d && !d.st.won && d.st.seen.length);
+}
+
+function begin(fresh) {
+  if (fresh || !st) { st = E.newState(now()); E.start(st); }
+  else { E.resume(st, now()); }
+  show('game'); renderTable(); tick(); save();
+}
+
+// ---------- 시계 ----------
+function fmt(ms) {
+  const neg = ms < 0, t = Math.floor(Math.abs(ms) / 1000);
+  return (neg ? '+' : '') + String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+}
+let lastPen = 0;
+function tick() {
+  if (!st) return;
+  const left = E.timeLeft(st, now());
+  const el = $('#clock');
+  el.textContent = fmt(left);
+  el.classList.toggle('over', left < 0);
+  el.classList.toggle('low', left >= 0 && left < 10 * 60000);
+  const p = Math.min(1, E.elapsed(st, now()) / E.LIMIT_MS);
+  $('#storm i').style.width = (p * 100).toFixed(1) + '%';
+  document.documentElement.style.setProperty('--rain', (0.25 + p * 0.75).toFixed(2));
+  if (st.penalty !== lastPen) { if (st.penalty > lastPen) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 900); } lastPen = st.penalty; }
+}
+setInterval(() => { if (!$('#game').hidden) tick(); }, 500);
+setInterval(() => { if (st && !st.won && !$('#game').hidden) save(); }, 5000);
+
+// ---------- 테이블 ----------
+function thumb(c) {
+  if (c.art === 'log') return '<div class="thumbtxt">일지</div>';
+  if (c.art === 'morse') return '<div class="thumbtxt">·−</div>';
+  return C_ART(c.dark ? 'basement' : c.art);
+}
+function C_ART(name) { return (ART[name] || (() => ''))(); }
+
+function renderTable() {
+  const order = n => ['scene', 'red', 'blue', 'machine', 'code', 'grey', 'result'].indexOf(C[n].type);
+  const cards = st.table.filter(n => C[n].type !== 'result').sort((a, b) => order(a) - order(b) || a - b);
+  $('#table').innerHTML = cards.map(n => {
+    const c = C[n];
+    return `<button class="tile t-${c.type}" data-n="${n}" aria-label="${n}번 ${esc(c.title)}">
+      <span class="art">${thumb(c)}</span>
+      <span class="head"><span class="num">${n}</span><span class="nm">${esc(c.title)}</span></span><span class="ty">${TYPE_NAME[c.type]}</span></button>`;
+  }).join('');
+  $('#count').textContent = `테이블 ${cards.length}장 · 힌트 ${st.hints.length}회`;
+}
+$('#table').addEventListener('click', e => { const b = e.target.closest('.tile'); if (b) viewCard(+b.dataset.n); });
+
+// ---------- 카드 보기 ----------
+function stopTimers() { timers.forEach(clearTimeout); timers = []; }
+function sheet(html, cls = '') {
+  const m = $('#modal');
+  m.className = 'modal ' + cls; m.innerHTML = `<div class="panel">${html}</div>`; m.hidden = false;
+  document.body.classList.add('sheet');
+  // 페이지가 길게 늘어난 틀 안에서도 보이도록 카드 창을 화면 안으로 끌어와요
+  try { m.scrollIntoView({ block: 'start' }); } catch (e) { }
+}
+function closeSheet() {
+  stopTimers(); stopFog(); openCard = null; $('#modal').hidden = true; $('#modal').innerHTML = ''; document.body.classList.remove('sheet');
+  if (queue.length) { const nx = queue.shift(); setTimeout(() => viewCard(nx.n, nx), 30); }
+}
+$('#modal').addEventListener('click', e => {
+  // 그림 속 번호를 누르면 그 카드를 가져와요 (번호 입력과 같아요)
+  const g = e.target.closest && e.target.closest('.bd[data-n]');
+  if (!g || !st) return;
+  const n = +g.dataset.n;
+  if (E.onTable(st, n)) return viewCard(n);
+  const r = E.pull(st, n);
+  if (!handle(r)) say(r.msg, true);
+});
+
+function viewCard(n, info = {}) {
+  stopTimers(); stopFog();
+  const c = C[n]; openCard = n;
+  const isNew = info.isNew ? `<div class="newtag">${c.type === 'penalty' ? '벌칙 카드' : '새 카드'}</div>` : '';
+  let body = '';
+  if (c.machine === 'fog') body = fogHTML();
+  else if (c.dark) body = `<div class="art big dark" id="darkart">${C_ART('basement')}</div><p class="small center">카드를 열어 둔 채 기다리면 번개가 쳐요. 번개가 칠 때 번호를 누르거나 번호 입력에 넣어요.</p>`;
+  else body = `<div class="art big">${C_ART(c.art)}</div>${c.links ? '<p class="small center">그림 속 번호를 누르면 그 카드를 가져와요.</p>' : ''}`;
+  let controls = '';
+  if (c.type === 'red' || c.type === 'blue') controls = `<button class="btn" data-act="combine">다른 카드와 결합하기</button>`;
+  if (c.type === 'code') controls = codeHTML();
+  if (c.machine === 'vane') controls = vaneHTML();
+  if (c.machine === 'tape') controls = tapeHTML();
+  if (c.machine === 'freq') controls = freqHTML();
+  if (c.type === 'penalty') controls = `<p class="pen">−${c.penalty / 60}분</p>`;
+  const hintBtn = c.hints ? `<button class="btn ghost" data-act="hint">힌트</button>` : '';
+  sheet(`${isNew}<div class="cardhead t-${c.type}"><span class="num">${n}</span><div><h3>${esc(c.title)}</h3><span class="ty">${TYPE_NAME[c.type]}</span></div></div>
+    ${body}<p class="text">${esc(c.text)}</p><div class="msg" id="msg" role="status"></div>${controls}
+    <div class="row">${hintBtn}<button class="btn ghost" data-act="close">${queue.length ? '다음 카드' : '닫기'}</button></div>`, 'card');
+  bindCard(n);
+  if (c.dark) lightning();
+  if (c.machine === 'fog') startFog();
+}
+
+function say(t, bad) { const m = $('#msg'); if (m) { m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ' good'); } }
+
+function bindCard(n) {
+  const c = C[n], m = $('#modal');
+  m.querySelector('[data-act=close]').onclick = closeSheet;
+  const h = m.querySelector('[data-act=hint]'); if (h) h.onclick = () => hintFor(n);
+  const cb = m.querySelector('[data-act=combine]'); if (cb) cb.onclick = () => { comboPick = [n]; combineSheet(); };
+  if (c.type === 'code') bindCode(n);
+  if (c.machine === 'vane') bindVane(n);
+  if (c.machine === 'tape') bindTape(n);
+  if (c.machine === 'freq') bindFreq(n);
+}
+
+// 결과 처리: 새로 나온 카드를 차례로 보여 줘요
+function handle(res) {
+  save(); renderTable(); tick();
+  if (!res.ok) return false;
+  if (res.win) { finish(); return true; }
+  queue = (res.out || []).map(o => ({ n: o.n, isNew: true }));
+  closeSheetSilently();
+  if (queue.length) { const f = queue.shift(); viewCard(f.n, f); }
+  return true;
+}
+function closeSheetSilently() { stopTimers(); stopFog(); $('#modal').hidden = true; $('#modal').innerHTML = ''; document.body.classList.remove('sheet'); }
+
+// ---------- 번개 (지하실) ----------
+function lightning() {
+  const box = $('#darkart'); if (!box) return;
+  const left = E.timeLeft(st, now());
+  const gap = () => (left < 15 * 60000 ? 3500 : 5500) + Math.random() * 4000;
+  const flash = () => {
+    if (openCard !== 3 || !$('#darkart')) return;
+    box.innerHTML = C_ART('basementLit'); box.classList.add('lit');
+    timers.push(setTimeout(() => { box.innerHTML = C_ART('basement'); box.classList.remove('lit'); }, 1300));
+    timers.push(setTimeout(thunder, 350));
+    timers.push(setTimeout(flash, gap()));
+  };
+  timers.push(setTimeout(flash, 1800));
+}
+
+// ---------- 김 서린 창문 ----------
+let fogLoop = null;
+function fogHTML() {
+  return `<div class="fog" id="fog"><div class="fogtext" aria-label="창문 글씨">바람개비는<br>시계가 멈춘 그 순간<br>짧은 바늘을 따른다<br><small>12시는 북쪽</small></div><canvas id="fogc"></canvas></div>
+    <p class="small center">손가락으로 문질러 닦아 보세요.</p>`;
+}
+function startFog() {
+  const cv = $('#fogc'); if (!cv) return;
+  const box = $('#fog'), dpr = window.devicePixelRatio || 1;
+  const W = box.clientWidth, H = box.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  let g = null; try { g = cv.getContext('2d'); } catch (e) { }
+  if (!g) return;
+  g.scale(dpr, dpr);
+  const fill = a => { g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(214,226,234,${a})`; g.fillRect(0, 0, W, H); };
+  fill(1);
+  for (let i = 0; i < 120; i++) { g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(Math.random() * W, Math.random() * H, Math.random() * 3 + 1, 0, 7); g.fill(); }
+  let last = null;
+  const rub = (x, y) => {
+    g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; g.lineWidth = 46;
+    g.beginPath(); g.moveTo(last ? last[0] : x, last ? last[1] : y); g.lineTo(x, y); g.stroke(); last = [x, y];
+  };
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.onpointerdown = e => { try { cv.setPointerCapture(e.pointerId); } catch (x) { } last = null; rub(...pos(e)); };
+  cv.onpointermove = e => { if (e.buttons || e.pointerType === 'touch') rub(...pos(e)); };
+  cv.onpointerup = () => { last = null; };
+  fogLoop = setInterval(() => fill(0.03), 150);
+}
+function stopFog() { if (fogLoop) clearInterval(fogLoop); fogLoop = null; }
+
+// ---------- 코드 ----------
+function codeHTML() {
+  return `<div class="code"><div class="slots" id="slots">${'<span></span>'.repeat(4)}</div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '지움', 0, '확인'].map(k => `<button class="key" data-k="${k}">${k}</button>`).join('')}</div></div>`;
+}
+function bindCode(n) {
+  let v = '';
+  const draw = () => { $('#slots').innerHTML = [0, 1, 2, 3].map(i => `<span>${v[i] ?? ''}</span>`).join(''); };
+  $('#modal').querySelectorAll('.key').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === '지움') v = v.slice(0, -1);
+    else if (k === '확인') {
+      if (v.length < 4) return say('숫자 네 개를 넣어요.', true);
+      const r = E.enterCode(st, n, v);
+      if (handle(r)) return;
+      say(r.msg, true); v = '';
+    } else if (v.length < 4) v += k;
+    draw();
+  });
+}
+
+// ---------- 풍향계 ----------
+let vaneDir = 0;
+function vaneSVG() {
+  let t = '';
+  E.DIRS.forEach((d, i) => { const a = i * 45 * Math.PI / 180; t += `<text x="${(150 + 118 * Math.sin(a)).toFixed(1)}" y="${(150 - 118 * Math.cos(a) + 6).toFixed(1)}" text-anchor="middle" font-size="${d.length > 1 ? 15 : 19}" font-weight="700" fill="currentColor">${d}</text>`; });
+  return `<svg viewBox="0 0 300 300" class="compass"><circle cx="150" cy="150" r="96" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2"/>${t}
+    <g id="arrow" style="transform:rotate(${vaneDir * 45}deg);transform-origin:150px 150px"><line x1="150" y1="215" x2="150" y2="75" stroke="#b7791f" stroke-width="8"/><polygon points="150,58 136,86 164,86" fill="#b7791f"/><polygon points="150,200 130,232 170,232" fill="#8b6b3a"/></g>
+    <circle cx="150" cy="150" r="9" fill="#8b6b3a"/></svg>`;
+}
+function vaneHTML() {
+  return `<div class="vane">${vaneSVG()}<div class="row"><button class="btn ghost" data-v="-1">↺ 왼쪽으로</button><button class="btn ghost" data-v="1">오른쪽으로 ↻</button></div>
+    <button class="btn" data-v="lock">이 방향으로 고정 (<span id="vd">${E.DIRS[vaneDir]}</span>)</button></div>`;
+}
+function bindVane(n) {
+  $('#modal').querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+    const v = b.dataset.v;
+    if (v === 'lock') { const r = E.operate(st, n, vaneDir, now()); if (!handle(r)) say(r.msg, true); return; }
+    vaneDir = (vaneDir + Number(v) + 8) % 8;
+    $('#arrow').style.transform = `rotate(${vaneDir * 45}deg)`; $('#vd').textContent = E.DIRS[vaneDir];
+  });
+}
+
+// ---------- 테이프 (모스) ----------
+const MORSE = ['-----', '.----', '..---', '...--', '....-', '.....', '-....', '--...', '---..', '----.'];
+function tapeHTML() {
+  return `<div class="tape"><div class="bulb" id="bulb"></div><div class="row"><button class="btn" data-t="play">▶ 재생</button><button class="btn ghost" data-t="slow">천천히 재생</button></div>
+    <p class="small center">소리를 끄면 불빛으로만 나와요.</p></div>`;
+}
+function bindTape(n) {
+  $('#modal').querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    const r = E.operate(st, n, null, now());
+    if (!r.ok) return say(r.msg, true);
+    stopTimers(); playMorse('145', b.dataset.t === 'slow' ? 320 : 180); say('테이프가 돌아가요…');
+  });
+}
+function playMorse(digits, u) {
+  const bulb = $('#bulb'); let t = 400;
+  const on = (d) => { timers.push(setTimeout(() => { bulb?.classList.add('on'); beep(d); }, t)); timers.push(setTimeout(() => bulb?.classList.remove('on'), t + d)); };
+  for (let rep = 0; rep < 2; rep++) {
+    for (const dg of digits) {
+      for (const s of MORSE[dg]) { const d = s === '.' ? u : u * 3; on(d); t += d + u; }
+      t += u * 5;
+    }
+    t += u * 8;
+  }
+  timers.push(setTimeout(() => say('테이프가 끝났어요. 다시 들을 수 있어요.'), t));
+}
+
+// ---------- 송신기 ----------
+let freq = [0, 0, 0];
+function freqHTML() {
+  return `<div class="freq">${freq.map((d, i) => `<div class="dial"><button class="key" data-f="${i}:1">▲</button><span id="fd${i}">${d}</span><button class="key" data-f="${i}:-1">▼</button></div>`).join('')}</div>
+    <button class="btn" data-f="send">송신</button>`;
+}
+function bindFreq(n) {
+  $('#modal').querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    const v = b.dataset.f;
+    if (v === 'send') { const r = E.operate(st, n, freq.join(''), now()); if (!handle(r)) say(r.msg, true); return; }
+    const [i, d] = v.split(':').map(Number); freq[i] = (freq[i] + d + 10) % 10; $('#fd' + i).textContent = freq[i];
+  });
+}
+
+// ---------- 번호로 가져오기 ----------
+function pullSheet() {
+  let v = '';
+  sheet(`<h3>번호로 카드 가져오기</h3><p class="small">장소 카드나 그림 속에 보이는 번호를 넣어요. 숨은 숫자도 돼요.</p>
+    <div class="code"><div class="slots two" id="pslots"><span></span><span></span></div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '지움', 0, '가져오기'].map(k => `<button class="key" data-k="${k}">${k}</button>`).join('')}</div></div>
+    <div class="msg" id="msg" role="status"></div><div class="row"><button class="btn ghost" data-act="close">닫기</button></div>`);
+  $('#modal [data-act=close]').onclick = closeSheet;
+  const draw = () => { $('#pslots').innerHTML = [0, 1].map(i => `<span>${v[i] ?? ''}</span>`).join(''); };
+  $('#modal').querySelectorAll('.key').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === '지움') v = v.slice(0, -1);
+    else if (k === '가져오기') {
+      if (!v) return;
+      const r = E.pull(st, v);
+      if (handle(r)) return;
+      say(r.msg, true); v = '';
+    } else if (v.length < 2) v += k;
+    draw();
+  });
+}
+
+// ---------- 결합 ----------
+function combineSheet() {
+  const items = st.table.filter(n => C[n].type === 'red' || C[n].type === 'blue');
+  const reds = items.filter(n => C[n].type === 'red'), blues = items.filter(n => C[n].type === 'blue');
+  const col = (arr, t) => arr.length ? arr.map(n => `<button class="pick t-${t} ${comboPick.includes(n) ? 'on' : ''}" data-p="${n}"><b>${n}</b> ${esc(C[n].title)}</button>`).join('') : '<p class="small">없어요</p>';
+  const r = comboPick.find(n => C[n].type === 'red'), b = comboPick.find(n => C[n].type === 'blue');
+  sheet(`<h3>카드 결합</h3><p class="small">빨강 한 장과 파랑 한 장을 골라요. 두 번호를 더한 카드를 찾아요.</p>
+    <div class="cols"><div><h4 class="rd">빨강</h4>${col(reds, 'red')}</div><div><h4 class="bl">파랑</h4>${col(blues, 'blue')}</div></div>
+    <div class="sum">${r && b ? `${r} + ${b} = <b>${r + b}</b>` : '두 장을 골라요'}</div>
+    <div class="msg" id="msg" role="status"></div>
+    <div class="row"><button class="btn" data-act="go" ${r && b ? '' : 'disabled'}>결합하기</button><button class="btn ghost" data-act="close">닫기</button></div>`);
+  $('#modal [data-act=close]').onclick = () => { comboPick = []; closeSheet(); };
+  $('#modal').querySelectorAll('[data-p]').forEach(el => el.onclick = () => {
+    const n = +el.dataset.p, t = C[n].type;
+    comboPick = comboPick.filter(x => C[x].type !== t); comboPick.push(n); combineSheet();
+  });
+  $('#modal [data-act=go]').onclick = () => {
+    const res = E.combine(st, r, b); comboPick = [];
+    if (!handle(res)) { say(res.msg, true); }
+  };
+}
+
+// ---------- 힌트 ----------
+function hintFor(n) {
+  const has = lv => st.hints.includes(n + ':' + lv);
+  const c = C[n];
+  sheet(`<h3>${n}번 ${esc(c.title)} 힌트</h3>
+    <div class="hint">${has(0) ? esc(E.useHint(st, n, 0)) : '<button class="btn ghost" data-h="0">작은 힌트 보기</button>'}</div>
+    <div class="hint">${has(1) ? esc(E.useHint(st, n, 1)) : has(0) ? '<button class="btn ghost" data-h="1">답에 가까운 힌트 보기</button>' : ''}</div>
+    <p class="small">힌트를 세 번 볼 때마다 별이 하나 줄어요. 지금까지 ${st.hints.length}회.</p>
+    <div class="row"><button class="btn ghost" data-act="back">카드로 돌아가기</button></div>`);
+  $('#modal').querySelectorAll('[data-h]').forEach(b => b.onclick = () => { E.useHint(st, n, +b.dataset.h); save(); renderTable(); hintFor(n); });
+  $('#modal [data-act=back]').onclick = () => viewCard(n);
+}
+function hintSheet() {
+  const cards = st.table.filter(n => C[n].hints);
+  sheet(`<h3>어떤 카드의 힌트를 볼까요?</h3><div class="hintlist">${cards.map(n => `<button class="pick t-${C[n].type}" data-n="${n}"><b>${n}</b> ${esc(C[n].title)}</button>`).join('')}</div>
+    <div class="row"><button class="btn ghost" data-act="close">닫기</button></div>`);
+  $('#modal [data-act=close]').onclick = closeSheet;
+  $('#modal').querySelectorAll('[data-n]').forEach(b => b.onclick = () => hintFor(+b.dataset.n));
+}
+
+// ---------- 일시정지·끝 ----------
+function pauseGame() {
+  E.pause(st, now()); save(); tick();
+  $('#pause').hidden = false;
+  try { $('#game').scrollIntoView({ block: 'start' }); } catch (e) { }
+}
+$('#pausebtn').onclick = pauseGame;
+$('#resumebtn').onclick = () => { E.resume(st, now()); $('#pause').hidden = true; save(); tick(); };
+$('#homebtn').onclick = () => { $('#pause').hidden = true; save(); intro(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && st && !st.won && !$('#game').hidden && !st.paused) pauseGame(); });
+
+function finish() {
+  closeSheetSilently(); queue = [];
+  save();
+  const s = E.stars(st, now()), used = E.elapsed(st, now());
+  $('#stars').textContent = '★'.repeat(s) + '☆'.repeat(5 - s);
+  $('#result').innerHTML = `<div><b>${fmt(used).replace('+', '')}</b><span>걸린 시간</span></div><div><b>${Math.round(st.penalty / 60)}분</b><span>벌칙</span></div><div><b>${st.hints.length}회</b><span>힌트</span></div>`;
+  $('#endmsg').textContent = used <= E.LIMIT_MS
+    ? '“여기는 산악구조대. 관측소 불빛 확인했다, 곧 도착한다!” 폭풍이 가장 거세지기 전에 구조 요청이 닿았어요.'
+    : '폭풍이 정점을 지나고서야 신호가 닿았어요. 그래도 모두 무사히 구조됐어요!';
+  show('end');
+}
+
+$('#startbtn').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { } st = null; lastPen = 0; begin(true); };
+$('#resume').onclick = () => { const d = load(); if (d) { st = d.st; sound = d.sound !== false; lastPen = st.penalty; } begin(false); syncSound(); };
+$('#againbtn').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { } st = null; intro(); };
+$('#pullbtn').onclick = pullSheet;
+$('#combbtn').onclick = () => { comboPick = []; combineSheet(); };
+$('#hintbtn').onclick = hintSheet;
+function syncSound() { $('#soundbtn').textContent = sound ? '소리 켬' : '소리 끔'; $('#soundbtn').setAttribute('aria-pressed', sound); }
+$('#soundbtn').onclick = () => { sound = !sound; syncSound(); save(); if (sound) audio(); };
+
+// 시작
+const hotBoot = d => {
+  if (st) { syncSound(); return; } // 이미 시작했으면 그대로 둬요
+  if (d && d.st && d.st.v === 1) { st = d.st; sound = d.sound !== false; lastPen = st.penalty; syncSound(); if (!st.won) { show('game'); renderTable(); tick(); if (st.paused) $('#pause').hidden = false; return; } }
+  syncSound(); intro();
+};
+// 화면을 먼저 띄우고, 저장된 진행은 그다음에 불러와요. 미리보기 환경이 달라도 버튼은 늘 동작하게.
+let booted = false;
+const boot = d => { if (booted) return; booted = true; try { hotBoot(d); } catch (e) { console.error(e); if (!st) intro(); } };
+try { window.claude?.hot?.snapshot?.(() => ({ st, sound })); } catch (e) { }
+try { if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? null); } catch (e) { boot(null); }
+setTimeout(() => boot(null), 1200);
+$('#ready').textContent = '준비 완료 · 5판';
+}
+
+</script>
+</body>
+</html>
