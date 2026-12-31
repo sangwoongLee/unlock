@@ -1,0 +1,23 @@
+// 그림 도구 (인라인 SVG). 번호 배지는 카드 종류 색을 따라요.
+const TC = { red: '#d8392f', blue: '#2a62c8', grey: '#66718a', machine: '#16855f', code: '#f0b21f', scene: '#7b3fb0', doll: '#e07a14', result: '#1f8fa8', penalty: '#e2541b' };
+const svb = (inner, bg, vb = '0 0 400 260') => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR',sans-serif" role="img">${bg ? `<rect width="400" height="260" fill="${bg}"/>` : ''}${inner}</svg>`;
+const sv = (inner, bg = G.bg) => svb(inner, bg);
+const badge = (x, y, n) => { const t = CARDS[n].type; return `<g class="bd" data-n="${n}"><circle cx="${x}" cy="${y}" r="27" fill="transparent"/><circle class="ring" cx="${x}" cy="${y}" r="16" fill="${TC[t]}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y + 5.5}" text-anchor="middle" font-size="15" font-weight="900" fill="${t === 'code' ? '#2b1d00' : '#fff'}">${n}</text></g>`; };
+const T = (x, y, s, t, c = '#fff', a = 'middle', w = 700) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" fill="${c}" font-weight="${w}">${t}</text>`;
+const R = (x, y, w, h, f, r = 0, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const O = (x, y, r, f, e = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const E = (x, y, a, b, f, e = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+const P = (d, f = 'none', s = '', w = 0, e = '') => `<path d="${d}" fill="${f}" ${s ? `stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"` : ''} ${e}/>`;
+const GR = (x, y, k, inner, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">${inner}</g>`;
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const LINES = (x, y, dy, s, c, L, a = 'middle', w = 700) => L.map((t, i) => T(x, y + i * dy, s, t, c, a, w)).join('');
+const star = (x, y, r, c, e = '') => P('M' + rep(10, i => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; return `${i ? 'L' : ''}${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`; }) + 'Z', c, '', 0, e);
+const rays = (n, c, w = .19, x = 200, y = 130) => rep(n, i => { const a = i * 2 * Math.PI / n, p = t => `${(x + 330 * Math.cos(t)).toFixed(0)} ${(y + 330 * Math.sin(t)).toFixed(0)}`; return P(`M${x} ${y} L${p(a)} L${p(a + w)}Z`, c); });
+const pen = inner => sv(rays(12, '#ff7a3d', .26) + inner, '#c83c14');
+const dots = (n, h, c = '#fff', s = 1, o = .8) => rep(n, i => O((i * 89 + 23) % 400, (i * 47 + 13) % h, (i % 4 ? 1 : 1.8) * s, c, `opacity="${o}"`));
+const note = (inner, frame, c = '#fffaf0') => sv(R(40, 14, 320, 232, c, 4) + inner, frame);
+const bubble = (L, c = '#fff3dc', ink = '#2a2433', s = 16.5) => P('M170 26 H386 V196 H170 V140 L148 128 L170 116Z', c) + LINES(278, 111 - (L.length - 1) * 14.5 + 6, 29, s, ink, L);
+const keyShape = (x, y, k, c, head = '', rot = 0) => GR(x, y, k, R(40, -8, 130, 16, c, 4) + P('M140 6 v26 h14 v-12 h14 v-14Z', c) + O(0, 0, 48, c) + O(0, 0, 36, '#fff', 'opacity=".35"') + head, rot);
+const face = (x = 0, y = 0, k = 1, sleep = 0, ink = '#2a2433') => GR(x, y, k, (sleep ? P('M-15 -3 q5 5 10 0 M5 -3 q5 5 10 0', 'none', ink, 2.6) : O(-10, -3, 3.4, ink) + O(10, -3, 3.4, ink)) + P('M-6 7 q6 6 12 0', 'none', ink, 2.4));
+const person = (x, y, k, c, hair, hat = '') => GR(x, y, k, P('M-22 70 Q-24 16 0 14 Q24 16 22 70Z', c) + O(0, -4, 18, '#f2c49b') + P('M-19 -6 Q-18 -26 0 -24 Q18 -26 19 -6 Q8 -14 0 -13 Q-8 -14 -19 -6Z', hair) + face(0, -1, .62) + hat);
+const zzz = (x, y, c = '#fff') => T(x, y, 18, 'Z', c) + T(x + 20, y - 20, 26, 'Z', c) + T(x + 46, y - 44, 34, 'Z', c);
