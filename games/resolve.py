@@ -3,7 +3,7 @@ import re,random,sys
 def resolve(g):
     src=open(f'{g}/game.js').read(); art=open(f'{g}/art.js').read()
     if not re.search(r'@[A-Za-z]',src): return src,art
-    names=re.findall(r"^\s*@([A-Za-z0-9_]+): \{ type",src,re.M); assert len(names)==len(set(names)),[n for n in names if names.count(n)>1]
+    names=re.findall(r"^\s*@([A-Za-z0-9_]+): (?:\{ type|(?:Red|Blu|Gry|Scn|Mch|Cod|Dol|Res|Pnl)\()",src,re.M); assert len(names)==len(set(names)),[n for n in names if names.count(n)>1]
     used=set(re.findall(r'@([A-Za-z0-9_]+)',src+art)); assert used<=set(names),used-set(names)
     combos=re.findall(r"'@([A-Za-z0-9_]+)\+@([A-Za-z0-9_]+)': @([A-Za-z0-9_]+)",src); rnd=random.Random(g); first=names[0]
     for t in range(200000):

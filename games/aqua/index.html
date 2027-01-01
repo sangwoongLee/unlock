@@ -137,6 +137,13 @@ const keyShape = (x, y, k, c, head = '', rot = 0) => GR(x, y, k, R(40, -8, 130, 
 const face = (x = 0, y = 0, k = 1, sleep = 0, ink = '#2a2433') => GR(x, y, k, (sleep ? P('M-15 -3 q5 5 10 0 M5 -3 q5 5 10 0', 'none', ink, 2.6) : O(-10, -3, 3.4, ink) + O(10, -3, 3.4, ink)) + P('M-6 7 q6 6 12 0', 'none', ink, 2.4));
 const person = (x, y, k, c, hair, hat = '') => GR(x, y, k, P('M-22 70 Q-24 16 0 14 Q24 16 22 70Z', c) + O(0, -4, 18, '#f2c49b') + P('M-19 -6 Q-18 -26 0 -24 Q18 -26 19 -6 Q8 -14 0 -13 Q-8 -14 -19 -6Z', hair) + face(0, -1, .62) + hat);
 const zzz = (x, y, c = '#fff') => T(x, y, 18, 'Z', c) + T(x + 20, y - 20, 26, 'Z', c) + T(x + 46, y - 44, 34, 'Z', c);
+// 카드를 짧게 쓰는 도구. 두 번째 힌트를 비우면 결합 짝을 보고 채워요
+const crd = (type, title, text, h1, h2, more) => ({ type, title, text, hints: h1 ? [h1, h2] : undefined, ...more });
+const Red = (t, x, h1, h2, m) => crd('red', t, x, h1, h2, m), Blu = (t, x, h1, h2, m) => crd('blue', t, x, h1, h2, m), Gry = (t, x, h1, h2, m) => crd('grey', t, x, h1, h2, m);
+const Scn = (t, x, links, h1, h2, m) => crd('scene', t, x, h1, h2, { links, ...m }), Mch = (machine, t, x, solve, h1, h2, m) => crd('machine', t, x, h1, h2, { machine, solve, ...m });
+const Cod = (code, t, x, solve, h1, h2, m) => crd('code', t, x, h1, h2, { code, solve, ...m }), Dol = (t, x) => crd('doll', t, x), Res = (t, x, m) => crd('result', t, x, null, null, m), Pnl = (penalty, t, x) => crd('penalty', t, x, null, null, { penalty });
+const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+const permsOf = a => a.length < 2 ? [a] : a.flatMap((x, i) => permsOf([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
 
 // 바닷가 작은 수족관: 카드와 이야기 (골뱅이 이름은 build할 때 카드 번호로 바뀌어요)
 const FISH = ['흰동이', '노랑이', '가시복어', '초록 거북', '파랑이', '문어'];
@@ -229,6 +236,9 @@ const G = {
 const LIMIT_MS = 90 * 60 * 1000, WRONG = 60;
 const { cards: CARDS, dolls: DOLLS } = G;
 const COMBOS = Object.fromEntries(Object.entries(G.combos).map(([k, v]) => [k.split('+').map(Number).sort((a, b) => a - b).join('+'), v]));
+// 결합하면 재료를 치우고, 장치를 풀면 장치와 단서를 치워요. 빠진 힌트도 채워요
+for (const [k, r] of Object.entries(COMBOS)) { const p = k.split('+').map(Number); if (CARDS[r].type !== 'penalty') { CARDS[r].drop ||= p; p.forEach((n, i) => { const h = CARDS[n].hints; if (h && !h[1]) h[1] = `"${CARDS[p[1 - i]].title}"(${p[1 - i]}) 카드와 결합하세요.`; }); } }
+for (const n in CARDS) { const c = CARDS[n]; if ((c.type === 'code' || c.type === 'machine') && c.machine !== 'final') c.clear ||= [+n, ...(G.clues[n] || [])]; }
 function newState(now) { return { v: 1, table: [], seen: [], gone: [], penalty: 0, hints: [], m: {}, activeMs: 0, runFrom: now, paused: false, won: false, wonMs: 0, wrong: 0 }; }
 function elapsed(st, now) { return st.won ? st.wonMs : st.activeMs + (st.paused || st.runFrom == null ? 0 : now - st.runFrom) + st.penalty * 1000; }
 const timeLeft = (st, now) => LIMIT_MS - elapsed(st, now);
@@ -315,7 +325,7 @@ const MACHINES = {
   keys: { ok: (v, c) => v === c.answer, sol: c => c.answer,
     ui(m, c, a) {
       let s = []; const L = c.answer.split(',').length, lt = k => k.lt ? 'dark' : '';
-      m.innerHTML = `<div class="seq"></div><div class="bigkeys mt">${c.keys.map((k, i) => `<button data-i="${i}" class="${lt(k)}" style="background:${k.c}">${k.n}${k.s ? `<small>${k.s}</small>` : ''}</button>`).join('')}</div>${row(btn('id="del"', '하나 지우기'), btn('id="go"', c.go, 'go'))}`;
+      m.innerHTML = `<div class="seq"></div><div class="bigkeys mt">${c.keys.map((k, i) => `<button data-i="${i}" class="${lt(k)}" style="background:${k.c}${k.n.length > 2 ? ';font-size:14px' : ''}">${k.n}${k.s ? `<small>${k.s}</small>` : ''}</button>`).join('')}</div>${row(btn('id="del"', '하나 지우기'), btn('id="go"', c.go, 'go'))}`;
       const draw = () => { m.querySelector('.seq').innerHTML = rep(L, i => s[i] == null ? `<i class="e">${i + 1}</i>` : `<i class="${lt(c.keys[s[i]])}" style="background:${c.keys[s[i]].c}">${c.keys[s[i]].n}</i>`); }; draw();
       on(m, '[data-i]', d => { c.keys[d.i].f ? a.tone(c.keys[d.i].f, .4, .22, 'triangle') : a.click(); if (s.length < L) s.push(+d.i); draw(); });
       on(m, '#del', () => { s.pop(); draw(); });
@@ -537,7 +547,7 @@ const MACHINES = {
     all(c) { const n = c.n * c.n, o = [], v = Array(n).fill(0), f = (i, k) => { if (!k) { if (this.ok(v, c)) o.push([...v]); return; } if (n - i < k) return; if (!c.trees.includes(i)) { v[i] = 1; f(i + 1, k - 1); v[i] = 0; } f(i + 1, k); }; f(0, c.trees.length); return o; }, sol(c) { return this.all(c)[0]; },
     ui(m, c, a) {
       let v = a.mem(Array(c.n * c.n).fill(0)); const n = c.n, s = 214 / n, ox = 110, oy = 38;
-      const draw = () => { const k = this.count(v, c), col = (x, y) => x === y ? '#8fd8a8' : y > x ? '#ff9a7a' : '#fff'; m.innerHTML = art(sv(c.C.map((x, i) => T(ox + (i + .5) * s, oy - 10, 19, x, col(x, k.C[i]), 'middle', 900)).join('') + c.R.map((x, i) => T(ox - 16, oy + (i + .5) * s + 7, 19, x, col(x, k.R[i]), 'middle', 900)).join('') + v.map((q, i) => { const x = ox + i % n * s, y = oy + (i / n | 0) * s; return tap(`data-i="${i}"`, `${(i / n | 0) + 1}줄 ${i % n + 1}칸`, R(x + 1, y + 1, s - 2, s - 2, '#5f9e5a', 4) + (c.trees.includes(i) ? c.tree(x + s / 2, y + s / 2, s) : q ? c.tent(x + s / 2, y + s / 2, s) : '')); }).join(''))) + row(btn('id="re"', '모두 치우기'), btn('id="go"', c.go, 'go'));
+      const draw = () => { const k = this.count(v, c), col = (x, y) => x === y ? '#8fd8a8' : y > x ? '#ff9a7a' : '#fff'; m.innerHTML = art(sv((c.back || '') + c.C.map((x, i) => T(ox + (i + .5) * s, oy - 10, 19, x, col(x, k.C[i]), 'middle', 900)).join('') + c.R.map((x, i) => T(ox - 16, oy + (i + .5) * s + 7, 19, x, col(x, k.R[i]), 'middle', 900)).join('') + v.map((q, i) => { const x = ox + i % n * s, y = oy + (i / n | 0) * s; return tap(`data-i="${i}"`, `${(i / n | 0) + 1}줄 ${i % n + 1}칸`, R(x + 1, y + 1, s - 2, s - 2, '#5f9e5a', 4) + (c.trees.includes(i) ? c.tree(x + s / 2, y + s / 2, s) : q ? c.tent(x + s / 2, y + s / 2, s) : '')); }).join(''))) + row(btn('id="re"', '모두 치우기'), btn('id="go"', c.go, 'go'));
         on(m, '.tap', d => { if (c.trees.includes(+d.i)) return; v = a.set(v.map((q, i) => i === +d.i ? 1 - q : q)); a.click(); draw(); }); on(m, '#re', () => { v = a.set(v.map(() => 0)); draw(); }); on(m, '#go', () => a.go(v)); }; draw();
     } },
   // 반쪽 무늬를 거울처럼 채우기
@@ -563,6 +573,78 @@ const MACHINES = {
         m.innerHTML = art(sv(R(0, 226, 400, 34, c.ground) + P('M200 176 L170 228 H230Z', '#7a4a2c') + P(`M${pt(-170).join(' ')} L${pt(170).join(' ')}`, 'none', '#c98a52', 13) + c.draw(lx, ly - 7, st.L) + c.draw(rx, ry - 7, st.R))) +
           ['L', 'R'].map(q => `<p class="mt" style="font-weight:900">${q === 'L' ? '왼쪽' : '오른쪽'} 자리</p><div class="row nowrap">${c.names.map((t, i) => `<button class="key sm ${st[q] === i ? 'go' : ''}" data-q="${q}" data-i="${i}" aria-pressed="${st[q] === i}">${t}</button>`).join('')}</div>`).join('') + `<p class="mt" style="font-weight:900">가벼운 차례대로</p><div class="seq">${c.names.map((_, i) => o[i] == null ? `<i class="e">${i + 1}</i>` : `<i style="background:#5b7a3a">${c.names[o[i]]}</i>`).join('')}</div><div class="row nowrap mt">${c.names.map((t, i) => `<button class="key sm" data-o="${i}" ${o.includes(i) ? 'disabled' : ''}>${t}</button>`).join('')}</div>` + row(btn('id="re"', '차례 지우기'), btn('id="go"', c.go, 'go'));
         on(m, '[data-q]', d => { const i = +d.i, other = d.q === 'L' ? 'R' : 'L'; if (st[other] === i) st[other] = st[d.q]; st[d.q] = i; a.save(); a.tone(300, .12, .15); draw(); }); on(m, '[data-o]', d => { o.push(+d.o); a.click(); draw(); }); on(m, '#re', () => { o = []; draw(); }); on(m, '#go', () => o.length < c.w.length ? a.say('모두 차례대로 골라 주세요.', true) : a.go(o) || (o = [], draw())); }; draw();
+    } },
+  // 강 건너기: 한 번에 하나만 태워요. 값은 [건너간 것 목록, 배가 건너편인지]
+  river: { free: true, own: true, safe: (c, a, b) => c.bad.every(([x, y]) => [0, 1].every(s => s === b || !(a[x] === s && a[y] === s))), step(c, [a, b], i) { if (i >= 0 && a[i] !== b) return null; const n = [...a]; if (i >= 0) n[i] = 1 - b; return this.safe(c, n, 1 - b) ? [n, 1 - b] : null; }, start: c => [c.items.map(() => 0), 0], ok: v => v[0].every(x => x), sol: c => [c.items.map(() => 1), 1], moves(c) { return search(this.start(c), () => [-1, ...c.items.keys()], (s, i) => this.step(c, s, i), this.ok); },
+    ui(m, c, a) {
+      let v = a.mem(this.start(c));
+      const draw = () => { const [p, b] = v, side = s => c.items.map((t, i) => p[i] === s ? [t, i] : null).filter(Boolean).map(([t, i], k) => tap(`data-i="${i}"`, t, R((s ? 282 : 8) + (k % 2) * 56, 34 + (k / 2 | 0) * 84, 54, 82, 'transparent') + GR((s ? 310 : 36) + (k % 2) * 56, 72 + (k / 2 | 0) * 84, .5, c.draw(i)))).join(''); m.innerHTML = art(sv(c.back + side(0) + side(1) + GR(b ? 246 : 154, 176, .8, c.boat))) + row(btn('data-i="-1"', '혼자 건너기'), btn('id="re"', '처음부터'));
+        on(m, '[data-i]', d => { const i = +d.i; if (i >= 0 && v[0][i] !== v[1]) return a.say('배와 같은 쪽에 있는 친구만 태울 수 있어요.', true); const n = this.step(c, v, i); if (!n) return a.say(c.warn, true); a.say(''); a.tone(300, .2, .14); v = a.set(n); draw(); if (this.ok(v)) a.later(() => a.go(v), 500); }); on(m, '#re', () => { v = a.set(this.start(c)); draw(); }); }; draw();
+    } },
+  // 밀어 맞추기 3×3 (8이 빈칸)
+  slidep: { free: true, own: true, ok: v => v.every((x, i) => x === i), sol: () => [0, 1, 2, 3, 4, 5, 6, 7, 8], move(v, i) { const z = v.indexOf(8); if (Math.abs(i % 3 - z % 3) + Math.abs((i / 3 | 0) - (z / 3 | 0)) !== 1) return null; const n = [...v]; n[z] = v[i]; n[i] = 8; return n; }, moves(c) { return search(c.start, () => [0, 1, 2, 3, 4, 5, 6, 7, 8], this.move, this.ok); },
+    ui(m, c, a) {
+      let v = a.mem([...c.start]); const pic = c.pic().replace(/^<svg[^>]*>|<\/svg>$/g, '');
+      const draw = () => { m.innerHTML = `<div class="grid tight" style="--n:3">${v.map((k, i) => `<button class="cell ${k === 8 ? 'back' : ''}" data-i="${i}" aria-label="${k === 8 ? '빈칸' : (k + 1) + '번 조각'}">${k === 8 ? svb('', '', '0 0 133.33 86.67') : svb(pic + `<circle cx="${k % 3 * 133.33 + 14}" cy="${(k / 3 | 0) * 86.67 + 15}" r="11" fill="#fff" opacity=".85"/>` + T(k % 3 * 133.33 + 14, (k / 3 | 0) * 86.67 + 20, 14, k + 1, '#222', 'middle', 900), '', `${k % 3 * 133.33} ${(k / 3 | 0) * 86.67} 133.33 86.67`)}</button>`).join('')}</div>` + row(btn('id="re"', '처음으로 되돌리기'));
+        on(m, '[data-i]', d => { const n = this.move(v, +d.i); if (!n) return; v = a.set(n); a.click(); draw(); if (this.ok(v)) a.later(() => a.go(v), 500); }); on(m, '#re', () => { v = a.set([...c.start]); draw(); }); }; draw();
+    } },
+  // 숫자를 보고 숨은 것 찾기: 숫자는 둘레 여덟 칸에 숨은 수
+  honey: { own: true, near: (c, i) => { const n = c.n, o = []; for (let y = -1; y < 2; y++) for (let x = -1; x < 2; x++) { const a = i % n + x, b = (i / n | 0) + y; if ((x || y) && a >= 0 && b >= 0 && a < n && b < n) o.push(b * n + a); } return o; }, num(c, i) { return this.near(c, i).filter(j => c.hid.includes(j)).length; }, ok: (v, c) => v.every((x, i) => !!x === c.hid.includes(i)), sol: c => Array.from({ length: c.n * c.n }, (_, i) => c.hid.includes(i) ? 1 : 0),
+    all(c) { const un = [...Array(c.n * c.n).keys()].filter(i => !c.show.includes(i)), need = c.show.map(s => [this.num(c, s), this.near(c, s)]), o = [], f = (k, S) => { if (o.length > 1) return; for (const [q, nb] of need) { const h = nb.filter(j => S.has(j)).length; if (h > q || h + nb.filter(j => un.indexOf(j) >= k).length < q) return; } if (S.size > c.hid.length) return; if (k === un.length) { if (S.size === c.hid.length) o.push([...S]); return; } f(k + 1, new Set([...S, un[k]])); f(k + 1, S); }; f(0, new Set()); return o; },
+    ui(m, c, a) {
+      const n = c.n, s = 246 / n, ox = 200 - n * s / 2; let v = a.mem(Array(n * n).fill(0));
+      const draw = () => { m.innerHTML = art(sv(v.map((q, i) => { const x = ox + (i % n + .5) * s, y = 7 + ((i / n | 0) + .5) * s, sh = c.show.includes(i); return sh ? c.cell(x, y, s, 1) + T(x, y + 8, 23, this.num(c, i), c.ink, 'middle', 900) : tap(`data-i="${i}"`, `${(i / n | 0) + 1}줄 ${i % n + 1}칸`, c.cell(x, y, s, 0) + (q ? c.mark(x, y, s) : '')); }).join(''))) + `<p class="c mt">고른 곳 ${v.filter(Boolean).length} / ${c.hid.length}</p>` + row(btn('id="re"', '모두 지우기'), btn('id="go"', c.go, 'go'));
+        on(m, '.tap', d => { v = a.set(v.map((q, i) => i === +d.i ? 1 - q : q)); a.click(); draw(); }); on(m, '#re', () => { v = a.set(v.map(() => 0)); draw(); }); on(m, '#go', () => v.filter(Boolean).length !== c.hid.length ? a.say(`${c.hid.length}곳을 골라 주세요.`, true) : a.go(v)); }; draw();
+    } },
+  // 모든 칸을 한 번씩 지나기
+  walk: { free: true, own: true, cells: c => c.map.join('').split('').map((x, i) => x === '#' ? -1 : i).filter(i => i >= 0), nb: (c, i) => { const w = c.map[0].length, h = c.map.length, x = i % w, y = i / w | 0; return [[x, y - 1], [x + 1, y], [x, y + 1], [x - 1, y]].map(([a, b]) => a < 0 || b < 0 || a >= w || b >= h || c.map[b][a] === '#' ? -1 : b * w + a); }, ok(p, c) { return p.length === this.cells(c).length && new Set(p).size === p.length; }, sol(c) { const N = this.cells(c).length, f = p => { if (p.length === N) return p; for (const q of this.nb(c, p[p.length - 1])) if (q >= 0 && !p.includes(q)) { const r = f([...p, q]); if (r) return r; } return null; }; return f([c.map.join('').indexOf('S')]); }, moves(c) { const p = this.sol(c); return p && p.slice(1).map((q, i) => this.nb(c, p[i]).indexOf(q)); },
+    ui(m, c, a) {
+      const w = c.map[0].length, h = c.map.length, s = Math.min(380 / w, 246 / h), ox = 200 - w * s / 2, oy = 130 - h * s / 2, X = i => ox + (i % w + .5) * s, Y = i => oy + ((i / w | 0) + .5) * s, st0 = c.map.join('').indexOf('S'), N = this.cells(c).length; let p = a.mem([st0]);
+      const draw = () => { const L = p[p.length - 1]; m.innerHTML = art(sv(this.cells(c).map(i => tap(`data-i="${i}"`, `${(i / w | 0) + 1}줄 ${i % w + 1}칸`, c.cell(X(i), Y(i), s, p.includes(i)))).join('') + P('M' + p.map(i => X(i) + ' ' + Y(i)).join('L'), 'none', c.ink, s * .16) + c.hero(X(L), Y(L), s))) + `<p class="c mt">지나온 칸 ${p.length} / ${N}</p>` + pad4() + row(btn('id="un"', '한 칸 되돌리기'), btn('id="re"', '처음부터'));
+        const go = q => { if (q < 0) return a.say('그쪽은 막혀 있어요.', true); if (p.includes(q)) { if (p[p.length - 2] === q) { p = a.set(p.slice(0, -1)); return draw(); } return a.say('이미 지나간 칸이에요.', true); } a.say(''); a.click(); p = a.set([...p, q]); draw(); if (this.ok(p, c)) a.later(() => a.go(p), 400); };
+        on(m, '[data-d]', d => go(this.nb(c, L)[d.d])); on(m, '.tap', d => { if (this.nb(c, L).includes(+d.i)) go(+d.i); }); on(m, '#un', () => { if (p.length > 1) { p = a.set(p.slice(0, -1)); draw(); } }); on(m, '#re', () => { p = a.set([st0]); draw(); }); }; draw();
+    } },
+  // 위에서부터 몇 장을 한꺼번에 뒤집기
+  flip: { free: true, own: true, move: (v, k) => [...v.slice(0, k).reverse(), ...v.slice(k)], ok: v => v.every((x, i) => x === i + 1), sol: c => [...c.start].sort((a, b) => a - b), moves(c) { return search(c.start, () => c.start.map((_, i) => i + 1).slice(1), this.move, this.ok); },
+    ui(m, c, a) {
+      let v = a.mem([...c.start]); const n = v.length, h = Math.min(40, 220 / n);
+      const draw = () => { m.innerHTML = art(sv(c.back + v.map((k, i) => tap(`data-k="${i + 1}"`, `위에서 ${i + 1}번째까지 뒤집기`, R(60, 22 + i * h, 280, h, 'transparent') + c.piece(200, 22 + (i + .5) * h, k, h))).join(''))) + `<p class="small c">조각을 누르면 그 조각과 위에 있는 것이 한꺼번에 뒤집혀요.</p>` + row(btn('id="re"', '처음으로 되돌리기'));
+        on(m, '.tap', d => { if (+d.k < 2) return a.say('맨 위 하나만 뒤집으면 그대로예요.', true); a.say(''); v = a.set(this.move(v, +d.k)); a.tone(330, .15, .16); draw(); if (this.ok(v)) a.later(() => a.go(v), 500); }); on(m, '#re', () => { v = a.set([...c.start]); draw(); }); }; draw();
+    } },
+  // 그릇 셋으로 나눠 담기
+  pour: { free: true, own: true, move: (c, v, [i, j]) => { const t = Math.min(v[i], c.caps[j] - v[j]); if (i === j || !t) return null; const n = [...v]; n[i] -= t; n[j] += t; return n; }, ok: (v, c) => same(v, c.goal), sol: c => c.goal, moves(c) { const A = [0, 1, 2].flatMap(i => [0, 1, 2].filter(j => j !== i).map(j => [i, j])); return search(c.start, () => A, (s, x) => this.move(c, s, x), s => this.ok(s, c)); },
+    ui(m, c, a) {
+      let v = a.mem([...c.start]), f = null;
+      const draw = () => { m.innerHTML = art(sv(v.map((q, i) => { const x = 74 + i * 126, H = c.caps[i] * 20 + 10, y = 222 - H; return tap(`data-i="${i}"`, `${c.caps[i]}${c.unit}짜리 그릇, ${q}${c.unit} 들어 있음`, R(x - 58, 10, 116, 246, 'transparent') + R(x - 44, y, 88, H, 'rgba(255,255,255,.16)', 8) + R(x - 40, 218 - q * 20, 80, q * 20, c.fill, 4) + P(`M${x - 44} ${y} V${214} q0 8 8 8 h72 q8 0 8 -8 V${y}`, 'none', f === i ? '#ffc93c' : '#fff', 5) + T(x, 246, 17, `${q} / ${c.caps[i]}${c.unit}`, '#fff', 'middle', 900)); }).join(''))) + `<p class="small c">따를 그릇을 먼저 누르고, 받을 그릇을 누르세요.</p>` + row(btn('id="re"', '처음으로 되돌리기'));
+        on(m, '.tap', d => { const i = +d.i; if (f == null) { if (v[i]) f = i; } else { const n = this.move(c, v, [f, i]); if (n) { v = a.set(n); a.tone(380, .22, .12, 'sine', 180); } f = null; } draw(); if (this.ok(v, c)) a.later(() => a.go(v), 500); }); on(m, '#re', () => { v = a.set([...c.start]); f = null; draw(); }); }; draw();
+    } },
+  // 누르면 위아래 양옆이 함께 바뀌는 3×3
+  lights: { free: true, own: true, move: (v, i) => v.map((x, j) => Math.abs(i % 3 - j % 3) + Math.abs((i / 3 | 0) - (j / 3 | 0)) < 2 ? 1 - x : x), ok: v => v.every(x => x), sol: () => Array(9).fill(1), moves(c) { return search(c.start, () => [0, 1, 2, 3, 4, 5, 6, 7, 8], this.move, this.ok); },
+    ui(m, c, a) {
+      let v = a.mem([...c.start]);
+      const draw = () => { m.innerHTML = `<div class="grid" style="--n:3">${v.map((x, i) => `<button class="cell" style="background:${x ? c.on : c.off}" data-i="${i}" aria-label="${i + 1}번째 ${x ? '켜짐' : '꺼짐'}">${svb(c.draw(x), '', '0 0 100 64')}</button>`).join('')}</div>` + row(btn('id="re"', '처음으로 되돌리기'));
+        on(m, '[data-i]', d => { v = a.set(this.move(v, +d.i)); a.click(); draw(); if (this.ok(v)) a.later(() => a.go(v), 500); }); on(m, '#re', () => { v = a.set([...c.start]); draw(); }); }; draw();
+    } },
+  // 길 터 주기: 조각 [x, y, 길이, 방향(0 가로, 1 세로)]. 0번이 오른쪽 문으로 나가면 끝
+  blocks: { free: true, own: true, cells: ([x, y, l, d]) => Array.from({ length: l }, (_, i) => d ? [x, y + i] : [x + i, y]), step(c, v, [i, s]) { const p = [...v[i]]; p[p[3] ? 1 : 0] += s; const q = this.cells(p); if (q.some(([x, y]) => x < 0 || y < 0 || x > 5 || y > 5)) return null; const o = new Set(v.flatMap((b, j) => j === i ? [] : this.cells(b).map(String))); return q.some(z => o.has(String(z))) ? null : v.map((b, j) => j === i ? p : b); }, ok: v => v[0][0] + v[0][2] === 6, sol(c) { const p = this.moves(c); return p && p.reduce((s, x) => this.step(c, s, x), c.start); }, moves(c) { const A = c.start.flatMap((_, i) => [[i, 1], [i, -1]]); return search(c.start, () => A, (s, x) => this.step(c, s, x), this.ok, 60000); },
+    ui(m, c, a) {
+      let v = a.mem(c.start.map(b => [...b])), f = 0; const s = 41, ox = 70, oy = 7;
+      const draw = () => { m.innerHTML = art(sv(R(ox - 5, oy - 5, 6 * s + 10, 6 * s + 10, c.frame, 8) + R(ox, oy, 6 * s, 6 * s, c.floor, 4) + R(ox + 6 * s - 1, oy + v[0][1] * s, 14, s, c.floor) + T(354, oy + v[0][1] * s + 27, 15, '나가는 문', '#fff') + v.map((b, i) => { const w = b[3] ? s : b[2] * s, h = b[3] ? b[2] * s : s; return tap(`data-i="${i}"`, i ? `${i}번 조각` : c.heroName, R(ox + b[0] * s + 2, oy + b[1] * s + 2, w - 4, h - 4, i ? c.cols[i % c.cols.length] : c.heroCol, 8, f === i ? 'stroke="#fff" stroke-width="4"' : '') + (i ? '' : c.hero(ox + b[0] * s + w / 2, oy + b[1] * s + h / 2, s))); }).join(''))) + `<p class="small c">조각을 고르고 화살표로 밀어요.</p>` + row(btn('data-m="-1"', v[f][3] ? '▲ 위로' : '◀ 왼쪽으로'), btn('data-m="1"', v[f][3] ? '▼ 아래로' : '오른쪽으로 ▶')) + row(btn('id="re"', '처음으로 되돌리기'));
+        on(m, '.tap', d => { f = +d.i; a.click(); draw(); }); on(m, '[data-m]', d => { const n = this.step(c, v, [f, +d.m]); if (!n) return a.say('그쪽은 막혀 있어요.', true); a.say(''); a.tone(260, .1, .16, 'triangle'); v = a.set(n); draw(); if (this.ok(v)) a.later(() => a.go(v), 400); }); on(m, '#re', () => { v = a.set(c.start.map(b => [...b])); draw(); }); }; draw();
+    } },
+  // 가로, 세로, 대각선의 합이 같은 3×3
+  magic: { own: true, L: [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]], ok(v, c) { return this.L.every(l => l.reduce((s, i) => s + v[i], 0) === c.total) && new Set(v).size === 9 && v.every(x => c.nums.includes(x)) && c.given.every((g, i) => !g || g === v[i]); }, all(c) { const un = c.nums.filter(x => !c.given.includes(x)), e = c.given.map((g, i) => g ? -1 : i).filter(i => i >= 0); return permsOf(un).map(p => { const v = [...c.given]; e.forEach((i, k) => { v[i] = p[k]; }); return v; }).filter(v => this.ok(v, c)); }, sol(c) { return this.all(c)[0]; },
+    ui(m, c, a) {
+      let v = a.mem([...c.given]), k = null;
+      const draw = () => { m.innerHTML = `<div class="grid" style="--n:3;max-width:330px;margin:0 auto">${v.map((x, i) => `<button class="cell ${c.given[i] ? 'fix' : ''}" data-i="${i}" aria-label="${i + 1}번째 자리 ${x || '빈칸'}">${svb(c.draw(x), '', '0 0 100 84')}</button>`).join('')}</div><p class="c mt">줄마다 합이 <b>${c.total}</b></p><div class="row mt">${c.nums.filter(x => !c.given.includes(x)).map(x => `<button class="key ${k === x ? 'go' : ''}" style="flex:1 1 44px" data-x="${x}" ${v.includes(x) ? 'disabled' : ''}>${x}</button>`).join('')}</div>` + row(btn('id="re"', '다시 놓기'), btn('id="go"', c.go, 'go'));
+        on(m, '[data-x]', d => { k = +d.x; a.click(); draw(); }); on(m, '[data-i]', d => { const i = +d.i; if (c.given[i]) return a.say('처음부터 놓여 있던 자리예요.', true); if (v[i]) v = a.set(v.map((x, j) => j === i ? 0 : x)); else if (k) { v = a.set(v.map((x, j) => j === i ? k : x)); k = null; } else return a.say('아래에서 숫자를 먼저 고르세요.', true); a.say(''); a.click(); draw(); }); on(m, '#re', () => { v = a.set([...c.given]); draw(); }); on(m, '#go', () => v.includes(0) ? a.say('빈자리가 남아 있어요.', true) : a.go(v)); }; draw();
+    } },
+  // 엉킨 줄 풀기: 두 매듭의 자리를 바꿔 줄이 겹치지 않게. v[i]는 i번 매듭이 있는 자리
+  untangle: { free: true, own: true, cross(c, v) { const X = [], s = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); c.edges.forEach(([a, b], i) => c.edges.slice(i + 1).forEach(([x, y], j) => { if ([a, b].includes(x) || [a, b].includes(y)) return; const [p, q, r, t] = [a, b, x, y].map(k => c.spots[v[k]]); if (s(p, q, r) * s(p, q, t) <= 0 && s(r, t, p) * s(r, t, q) <= 0) X.push(i, i + 1 + j); })); return new Set(X); }, ok(v, c) { return !this.cross(c, v).size; }, sol: c => c.answer, moves(c) { const n = c.start.length, A = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) A.push([i, j]); return search(c.start, () => A, (v, [i, j]) => { const w = [...v]; [w[i], w[j]] = [w[j], w[i]]; return w; }, v => this.ok(v, c), 50000); },
+    ui(m, c, a) {
+      let v = a.mem([...c.start]), f = null;
+      const draw = () => { const X = this.cross(c, v), at = i => c.spots[v[i]]; m.innerHTML = art(sv(c.edges.map(([p, q], i) => P(`M${at(p).join(' ')} L${at(q).join(' ')}`, 'none', X.has(i) ? '#ff7a5a' : '#8fe0a8', 6)).join('') + v.map((_, i) => tap(`data-i="${i}"`, `${i + 1}번 매듭`, O(...at(i), 26, 'transparent') + O(...at(i), 17, f === i ? '#ffc93c' : '#fff', `stroke="${c.ink}" stroke-width="4"`) + T(at(i)[0], at(i)[1] + 6, 16, i + 1, c.ink, 'middle', 900))).join(''))) + `<p class="c mt">${X.size ? '겹친 줄이 있어요' : '모두 풀렸어요!'}</p>` + row(btn('id="re"', '처음으로 되돌리기'));
+        on(m, '.tap', d => { const i = +d.i; a.click(); if (f == null) f = i; else { if (f !== i) { const w = [...v]; [w[f], w[i]] = [w[i], w[f]]; v = a.set(w); } f = null; } draw(); if (this.ok(v, c)) a.later(() => a.go(v), 600); }); on(m, '#re', () => { v = a.set([...c.start]); f = null; draw(); }); }; draw();
     } },
 };
 

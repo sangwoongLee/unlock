@@ -2,6 +2,9 @@
 const LIMIT_MS = 90 * 60 * 1000, WRONG = 60;
 const { cards: CARDS, dolls: DOLLS } = G;
 const COMBOS = Object.fromEntries(Object.entries(G.combos).map(([k, v]) => [k.split('+').map(Number).sort((a, b) => a - b).join('+'), v]));
+// 결합하면 재료를 치우고, 장치를 풀면 장치와 단서를 치워요. 빠진 힌트도 채워요
+for (const [k, r] of Object.entries(COMBOS)) { const p = k.split('+').map(Number); if (CARDS[r].type !== 'penalty') { CARDS[r].drop ||= p; p.forEach((n, i) => { const h = CARDS[n].hints; if (h && !h[1]) h[1] = `"${CARDS[p[1 - i]].title}"(${p[1 - i]}) 카드와 결합하세요.`; }); } }
+for (const n in CARDS) { const c = CARDS[n]; if ((c.type === 'code' || c.type === 'machine') && c.machine !== 'final') c.clear ||= [+n, ...(G.clues[n] || [])]; }
 function newState(now) { return { v: 1, table: [], seen: [], gone: [], penalty: 0, hints: [], m: {}, activeMs: 0, runFrom: now, paused: false, won: false, wonMs: 0, wrong: 0 }; }
 function elapsed(st, now) { return st.won ? st.wonMs : st.activeMs + (st.paused || st.runFrom == null ? 0 : now - st.runFrom) + st.penalty * 1000; }
 const timeLeft = (st, now) => LIMIT_MS - elapsed(st, now);
