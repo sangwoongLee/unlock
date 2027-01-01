@@ -21,3 +21,10 @@ const keyShape = (x, y, k, c, head = '', rot = 0) => GR(x, y, k, R(40, -8, 130, 
 const face = (x = 0, y = 0, k = 1, sleep = 0, ink = '#2a2433') => GR(x, y, k, (sleep ? P('M-15 -3 q5 5 10 0 M5 -3 q5 5 10 0', 'none', ink, 2.6) : O(-10, -3, 3.4, ink) + O(10, -3, 3.4, ink)) + P('M-6 7 q6 6 12 0', 'none', ink, 2.4));
 const person = (x, y, k, c, hair, hat = '') => GR(x, y, k, P('M-22 70 Q-24 16 0 14 Q24 16 22 70Z', c) + O(0, -4, 18, '#f2c49b') + P('M-19 -6 Q-18 -26 0 -24 Q18 -26 19 -6 Q8 -14 0 -13 Q-8 -14 -19 -6Z', hair) + face(0, -1, .62) + hat);
 const zzz = (x, y, c = '#fff') => T(x, y, 18, 'Z', c) + T(x + 20, y - 20, 26, 'Z', c) + T(x + 46, y - 44, 34, 'Z', c);
+// 카드를 짧게 쓰는 도구. 두 번째 힌트를 비우면 결합 짝을 보고 채워요
+const crd = (type, title, text, h1, h2, more) => ({ type, title, text, hints: h1 ? [h1, h2] : undefined, ...more });
+const Red = (t, x, h1, h2, m) => crd('red', t, x, h1, h2, m), Blu = (t, x, h1, h2, m) => crd('blue', t, x, h1, h2, m), Gry = (t, x, h1, h2, m) => crd('grey', t, x, h1, h2, m);
+const Scn = (t, x, links, h1, h2, m) => crd('scene', t, x, h1, h2, { links, ...m }), Mch = (machine, t, x, solve, h1, h2, m) => crd('machine', t, x, h1, h2, { machine, solve, ...m });
+const Cod = (code, t, x, solve, h1, h2, m) => crd('code', t, x, h1, h2, { code, solve, ...m }), Dol = (t, x) => crd('doll', t, x), Res = (t, x, m) => crd('result', t, x, null, null, m), Pnl = (penalty, t, x) => crd('penalty', t, x, null, null, { penalty });
+const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+const permsOf = a => a.length < 2 ? [a] : a.flatMap((x, i) => permsOf([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));

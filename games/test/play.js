@@ -40,6 +40,10 @@ const PLAY={code:async c=>{for(const d of c.code)await act(`#card .pad [data-k="
  mirror:async(c,s)=>{for(let k=1;k<=c.colors.length;k++){await act(`[data-c="${k}"]`);for(let i=0;i<s.length;i++)if(s[i]==k)await act(`#card .tap[data-i="${i}"]`)}await pic('mirror2');await act('#go')},
  hop:async(c,s,mv)=>{for(const d of mv)await act(`[data-d="${d}"]`)},
  seesaw:async(c,s)=>{for(let i=1;i<c.w.length;i++)await act(`[data-q="R"][data-i="${i}"]`);for(const i of s)await act(`[data-o="${i}"]`);await pic('seesaw2');await act('#go')},
+ river:async(c,s,mv)=>{for(const i of mv)await act(`#card [data-i="${i}"]`)},slidep:async(c,s,mv)=>{for(const i of mv)await act(`#card [data-i="${i}"]`)},lights:async(c,s,mv)=>{for(const i of mv)await act(`#card [data-i="${i}"]`)},
+ honey:async(c)=>{for(const i of c.hid)await act(`#card .tap[data-i="${i}"]`);await pic('honey2');await act('#go')},walk:async(c,s,mv)=>{for(const d of mv)await act(`[data-d="${d}"]`)},flip:async(c,s,mv)=>{for(const k of mv)await act(`#card .tap[data-k="${k}"]`)},
+ pour:async(c,s,mv)=>PLAY.sort(c,s,mv),blocks:async(c,s,mv)=>{let f=-1;for(const[i,d]of mv){if(f!=i){await act(`#card .tap[data-i="${i}"]`);f=i}await act(`[data-m="${d}"]`)}},
+ magic:async(c,s)=>{for(let i=0;i<9;i++)if(!c.given[i]){await act(`#card [data-x="${s[i]}"]`);await act(`#card [data-i="${i}"]`)}await pic('magic2');await act('#go')},untangle:async(c,s,mv)=>PLAY.sort(c,s,mv),
  final:async c=>{const w=c.answer.split(',');for(let i=0;i<w.length;i++)await times(`[data-s="${i}:1"]`,c.selectors[i][1].indexOf(w[i]));await pic('final');await act('#go')}};
 let at='';const t0=Date.now();
 try{await p.waitForTimeout(250);await pic('intro');await act('#startbtn');await want(1);await pic('scene1');await closeAll();let pen=0,re=0;

@@ -1,6 +1,6 @@
 // 게임 고르기 페이지(index.html)를 만들어요: python3 build.py ... 다음에 node list.js
-const fs=require('fs'),vm=require('vm');const L=[['park','#12235a'],['santa','#1f4a3a'],['attic','#7a3b2e'],['aqua','#0f5f73'],['balloon','#c9512f'],['forest','#3f4d1f']];
-const items=L.map(([g,bg])=>{const m=JSON.parse(fs.readFileSync(g+'/meta.json','utf8'));const src=['kit/draw.js','dist/'+g+'/game.js','kit/core.js','kit/machines.js','dist/'+g+'/art.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')+';ART.poster()';
+const fs=require('fs'),vm=require('vm');const L=[['park','#12235a'],['santa','#1f4a3a'],['attic','#7a3b2e'],['aqua','#0f5f73'],['balloon','#c9512f'],['forest','#3f4d1f'],['toyhos','#b8506a'],['catisle','#2f7fb0'],['books','#6f5320'],['bees','#9a5f10'],['cinema','#5a1f3a'],['candy','#b83a6a'],['moon','#2a2f5e'],['laundry','#2f6f9f'],['dino','#2f7039'],['kimjang','#8a5a2f']];
+const items=L.map(([g,bg])=>{const m=JSON.parse(fs.readFileSync(g+'/meta.json','utf8'));const src=['kit/draw.js',...(m.props?['kit/props.js']:[]),'dist/'+g+'/game.js','kit/core.js','kit/machines.js','dist/'+g+'/art.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')+';ART.poster()';
  const p=vm.runInNewContext(src,{}).replace(/id="(\w+)"/g,`id="${g}-$1"`).replace(/url\(#(\w+)\)/g,`url(#${g}-$1)`);return `<a href="${g}/" style="background:${bg}">${p}<h2>${m.title}</h2><p>${m.story}</p></a>`}).join('\n');
 fs.writeFileSync('index.html',`<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>따뜻한 카드 방탈출 모음</title>

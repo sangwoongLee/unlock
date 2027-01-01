@@ -1,6 +1,6 @@
 // 규칙 검사: node test/check.js <게임>
 const fs=require('fs'),vm=require('vm');const g=process.argv[2],N=+process.argv[3]||3000;let bad=0;const no=m=>{bad++;console.log(g,'문제:',m)};
-const src=['kit/draw.js','dist/'+g+'/game.js','kit/core.js','kit/machines.js','dist/'+g+'/art.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n')+'\n;({G,CARDS,COMBOS,DOLLS,ART,MACHINES,kind,newState,start,visible,seen,onTable,pull,combine,operate})';
+const src=['kit/draw.js','dist/'+g+'/game.js','kit/core.js','kit/machines.js',...(JSON.parse(fs.readFileSync(__dirname+'/../'+g+'/meta.json')).props?['kit/props.js']:[]),'dist/'+g+'/art.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n')+'\n;({G,CARDS,COMBOS,DOLLS,ART,MACHINES,kind,newState,start,visible,seen,onTable,pull,combine,operate})';
 const E=vm.runInNewContext(src,{console}),{G,CARDS:C,COMBOS,ART}=E;const ids=Object.keys(C).map(Number);if(ids.length!==60)no('카드 '+ids.length+'장');
 for(const[k,r]of Object.entries(COMBOS)){const[a,b]=k.split('+').map(Number);if(!C[a]||!C[b]||!C[r]){no('결합 '+k);continue}if(a+b!==r)no(k+'≠'+r);if([C[a].type,C[b].type].sort().join()!='blue,red')no(k+' 색')}
 for(const n of ids){const c=C[n];for(const l of['links','solve','drop','clear','reveals'].flatMap(k=>c[k]||[]))if(!C[l])no(n+'→'+l);if(!['result','doll','penalty'].includes(c.type)&&c.hints?.length!==2)no(n+' 힌트');
